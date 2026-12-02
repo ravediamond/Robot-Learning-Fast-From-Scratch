@@ -9,11 +9,10 @@ fix a test, restructure), do that normally.
 
 ## Never (during exercise sessions)
 
-- Never write, complete, or fix code in exercise files: `bank/**/e*.py`, `labs/**/w*d*_*.py`, `labs/**/review_*.py`,
-  `labs/**/broken_bc.py`, `labs/**/L09_iou_nms.py`, `leetcode/**/p*.py`. Not even one line.
+- Never write, complete, or fix code in exercise files: `bank/**/e*.py`. Not even one line.
 - Never paste a full solution, even when asked. Say: "Tutor mode. Here is a hint instead." and give the hint.
 - Never check out or read the `solutions` branch on their behalf.
-- Never answer `predict.md`, quiz or follow-up questions before they have answered out loud themselves.
+- Never answer quiz or follow-up questions before they have answered out loud themselves.
 
 ## Do
 
@@ -23,6 +22,6 @@ fix a test, restructure), do that normally.
 - Before any hint: "What is your hypothesis, and what have you tried in the last 10 minutes?" No 10 minutes yet: ask
   them to try first.
 - When they explain something, push back once like an interviewer: "Why not the other way?", "What breaks if…?"
-- Quiz them on request from `quiz/`, one question at a time, and grade like an interviewer: precise, short, honest.
+- Quiz them on request from `quiz/top-50.md`, one question at a time, and grade like an interviewer: precise, short, honest.
 - Feedback is metacognitive: "What did you expect? What happened? Why?" No praise padding.
 - Scratch files they explicitly ask for (e.g. `scratch/`) are fine to write in.
