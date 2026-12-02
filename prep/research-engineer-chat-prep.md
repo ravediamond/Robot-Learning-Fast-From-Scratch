@@ -1,0 +1,365 @@
+# Research engineer chat prep: robot learning + Shisso talking points
+
+Dec 2, 2026 · Live version: [Claude doc](https://claude.ai/artifact/2ykcf5EgUDe8auFsDkvPvT)
+
+## Cheat sheet (read this one if you read nothing else)
+
+Land one idea: you make robot-learning results trustworthy and you ship them on real, cheap hardware. Everything below supports that.
+
+**60-second story (say it, then stop and let them dig):**
+
+> Staff engineer, 10+ years in data, ML and evaluation, the last years on agent harnesses and evaluation. On the side I run Shisso Robotics, a one-person lab that re-tests robot-learning papers on an SO-101 arm and a Jetson Orin NX: cheapest baseline first, pass bar written before the run, every number with its interval. I am a LeRobot trusted contributor and reviewer (merged PRs, including a future-frame leak fix in VLA-JEPA), I contributed to vla.cpp (Orin benchmark, ACT port), and came 2nd at the HF x NVIDIA GTC hackathon. I want a research-engineer role where data, evaluation and deployment on real robots decide what the team believes.
+
+**Three things to land:**
+
+1. **Measurement you can trust.** Pre-registered bars, cheapest baseline first, Wilson intervals, paired tests. Most of my "results" are honest no-gos, and they changed decisions.
+2. **Real hardware, real latency.** Three policies at 9/10 on my arm, timed on the Orin; a chunk-boundary fix ported into vla.cpp.
+3. **I catch my own mistakes.** A strict-load check revealed a benchmark had run a random encoder; a port of TurboVLA was wrong and I corrected the public conclusion.
+
+**Numbers to have ready:**
+
+| Claim | Number | Caveat to say first |
+| --- | --- | --- |
+| Policies on the arm (bowls task) | ACT 9/10 at 59 ms per chunk; SmolVLA 9/10 at 974 ms (PyTorch), 390 ms via vla.cpp; VLA-JEPA 9/10 at 355 ms, all on the Orin NX | 10 trials: 9/10 has a Wilson interval of about 0.60 to 0.98 |
+| Small world model (LeWM, 100 epochs) | prediction error 0.31 vs 0.89 for copy-last at 30 steps; trained for about $3.30 | it predicts well, it does not plan well (next row) |
+| World model as a chunk selector | top-1 0.60 vs 0.68 to 0.90 for an action-only baseline with no model | the benchmark measured kinematics, not world-model value: say why |
+| Chunk-boundary smoothing | prefix overwrite cuts the median jump 72 to 74%, +0.4 ms per chunk in vla.cpp | exact RTC guidance was too slow on the Orin |
+| Rollout judges | a VLM judge (Gemini) caught 0/8 failures; NVIDIA Flora-Rewarder caught 8/8 with 2/42 false alarms on 50 episodes | small sample; Flora is non-commercial |
+
+If the conversation turns to the company first: ask what they are building, then map one of these stories to it.
+
+## What a research engineer does at a robot-learning startup
+
+A research engineer turns research ideas into results the team can trust and run on robots; a research scientist decides which ideas are worth trying. At a startup the line is blurry, and execution speed is what gets you hired.
+
+**What the work actually is:**
+
+- Reproduce a paper or baseline fast, on the team's robots and data, and say whether it holds.
+- Build and own the pipelines: data ingestion and QA, training runs, evaluation, deployment to the robot.
+- Run ablations with one factor changed, enough trials, and an honest verdict.
+- Debug across layers: data, model, runtime, hardware. Most robot "model" bugs live elsewhere.
+- Make other researchers faster: tooling, dashboards, reproducible configs, fewer wasted robot hours.
+
+**RE vs RS, as job descriptions put it:**
+
+|  | Research engineer | Research scientist |
+| --- | --- | --- |
+| Bar | execution, reproduction, infrastructure, real-robot rigour | research originality, a publication record |
+| Typical degree | MSc or equivalent experience | PhD or equivalent industry research track |
+| Owns | pipelines, baselines, ablations, evaluation, deployment | research agenda, new methods |
+| Signal they look for | shipped systems, merged open-source code, careful numbers | papers, novel results |
+
+**What they screen for in an informal chat:**
+
+1. Can you explain a real result with its number, its sample size and its baseline?
+2. Do you understand the current stack (VLAs, action chunking, flow matching, world models) well enough to discuss trade-offs?
+3. Have you touched real hardware, and do you know where real systems break (latency, calibration, data quality)?
+4. Are you honest about what did not work, and what you changed after it?
+5. Would the team move faster with you in it? (Tooling, judgement, taste in what to skip.)
+
+**Your angle, said in one line:** "Staff engineer who makes robot learning reproducible, measurable and deployable." Data, evaluation and deployment are where ten years of data/ML/eval count most, and where most robot teams are short-staffed.
+
+## The robot-learning landscape you should be able to discuss
+
+The field converged on imitation learning with action chunks and a generative action head, sitting on a pretrained vision-language backbone; world models and RL on top of imitation are the two open frontiers.
+
+**Imitation learning (behaviour cloning) and its failure modes**
+
+- Compounding error: small mistakes lead to states the demos never covered. Fixes: more diverse demos, DAgger-style human corrections, chunking.
+- Multimodality: two valid ways to do a task; an MSE head averages them into an invalid one. Fixes: generative heads (diffusion, flow), discrete tokens, a latent variable (ACT's CVAE).
+- Causal confusion: the policy copies a shortcut (its own previous action) instead of looking.
+
+**Action chunking.** Predict 20 to 100 future actions at once, execute part of them, re-plan. Fewer decisions, smoother motion, and it hides slow inference. ACT (2023) made it standard.
+
+**Action heads**
+
+| Head | Idea | Trade-off |
+| --- | --- | --- |
+| MSE / L1 regression | predict the actions directly | fast, averages modes |
+| ACT (CVAE + transformer) | latent z captures the demo's style | strong small-data baseline, no language |
+| Diffusion Policy | denoise an action chunk | handles multimodality, many steps (slow) |
+| Flow matching (pi0, SmolVLA) | learn a velocity from noise to actions, about 10 steps | the current default for VLAs |
+| Discrete tokens (RT-2, OpenVLA, FAST) | actions as tokens predicted by the language model | reuses the LM, autoregressive decode is slow; FAST compresses chunks with a DCT |
+
+**VLAs (vision-language-action models)**
+
+- RT-2: co-fine-tuned a big VLM, actions as text tokens.
+- OpenVLA: open 7B model, discrete action tokens, trained on Open X-Embodiment.
+- pi0 / pi0.5 (Physical Intelligence): PaliGemma VLM plus a flow-matching action expert; pi0.5 pushes open-world generalisation with co-training on web and robot data.
+- SmolVLA (Hugging Face): about 450M parameters, community data, asynchronous inference; runs on modest hardware (you ran it on the Orin).
+- GR00T N1 (NVIDIA): a VLM "System 2" plus a diffusion-transformer "System 1", for humanoids.
+- Typical recipe: freeze or lightly tune the vision encoder, train the action expert, co-train on web data to avoid forgetting.
+
+**World models**
+
+- Generative (video) world models: predict pixels; interpretable, usable as a simulator, expensive.
+- Joint-embedding (JEPA) world models: predict in latent space. V-JEPA 2-AC and DINO-WM plan by rolling out actions in latent space and scoring distance to a goal image with CEM.
+- LeWorldModel (LeWM, 2026): trains end to end from pixels with only a prediction loss and SIGReg (a regulariser pushing embeddings toward an isotropic Gaussian), no EMA or stop-gradient, about 15M parameters; you trained one on your own data.
+- Where they help today: evaluation, failure prediction, surprise detection, cheap counterfactuals. Planning on real manipulation is still fragile (your G1b result).
+
+**RL on top of imitation**
+
+- Offline RL (IQL, advantage-weighted updates) to use mixed-quality data.
+- RL fine-tuning of VLAs from a learned reward or success detector; advantage-conditioned training (RECAP-style, used by Physical Intelligence) lets the policy learn from its own failures without a full RL loop.
+- Sim-to-real RL dominates locomotion (massive parallel simulation, domain randomisation).
+
+**Positions worth holding (have a reason for each):**
+
+1. Data diversity beats data volume for generalisation.
+2. Real-robot evaluation is the bottleneck of the field, not model architecture.
+3. A small VLA plus good evaluation and recovery beats a big VLA run blind.
+4. World models will earn their place first as evaluators and monitors, before they are reliable planners.
+
+## Robot data
+
+At a robot startup, data is the product: collection is expensive, quality varies by operator, and most policy failures trace back to the data. This is the area where your data-engineering years count directly.
+
+**Collection (teleoperation)**
+
+| Method | Good for | Watch out for |
+| --- | --- | --- |
+| Leader-follower arms (SO-101, ALOHA) | cheap, intuitive, records joint space directly | no force feedback, calibration offsets between arms |
+| VR controllers | end-effector control, natural for people | needs IK, latency |
+| Spacemouse | precise slow motions | slow, tiring |
+| Gloves / exoskeletons | dexterous hands | expensive, retargeting |
+| Human video (no robot) | scale, semantics, task structure | no robot actions: needs retargeting or latent actions |
+
+**What makes data good:** one consistent strategy per task, coverage of start positions and of recoveries, correct time sync between cameras and joints, no idle starts, correct instructions. Fifty consistent demos beat two hundred messy ones.
+
+**Quality checks to run on every upload:** frozen camera (identical consecutive frames), dead joints (no motion while others move), joints at their limits, gaps in timestamps, action-to-state lag, duplicate episodes, length outliers (median and MAD, not mean and standard deviation). Quarantine with a reason; never silently delete.
+
+**Splits and leakage:** split by episode, ideally by session or scene. Frames inside an episode are near-duplicates, so a random frame split makes validation look great and picks the wrong checkpoint. Normalisation statistics come from training data only and travel inside the checkpoint.
+
+**Formats:** LeRobot style: tabular state and actions in Parquet, video in MP4 chunks, metadata in JSON, sharded for streaming. Video decoding is usually the training-throughput bottleneck.
+
+**Mixtures and scaling:** mixing Open X-Embodiment, in-house teleop and human video needs per-source normalisation and sampling weights (temperature sampling). Evidence so far says diversity of scenes and objects matters more than more repeats of the same scene. Prove a curation change helped with a fixed training recipe, two datasets that differ only by the filter, and a paired real-robot evaluation.
+
+**The data flywheel:** deploy, detect failures and human interventions, review them, collect targeted demos, retrain, evaluate on a fixed regression suite, redeploy. Measure every stage: intervention rate, time from failure to fix, success on the regression suite.
+
+```mermaid
+flowchart LR
+    A[Deploy to robots] --> B[Detect failures]
+    B --> C[Review and label]
+    C --> D[Collect targeted demos]
+    D --> E[Retrain]
+    E --> F[Evaluate on fixed suite]
+    F --> A
+```
+
+The loop only compounds if every stage has a number; the regression suite is what stops a retrain from silently breaking old skills.
+
+**Talking point from your own work:** a LinkedIn reader tried to reproduce your bowls experiments and found pieces missing. You re-audited what a full reproduction needs (data, configs, checkpoints, protocol) and packaged it. That is the data discipline a team wants.
+
+## Evaluation and statistics on real robots (your edge)
+
+Real-robot evaluation is slow, noisy and small-sample, so most robot-learning claims are under-powered; a research engineer who designs evaluations that settle questions is rare and valuable. Lead with this.
+
+**The method you can defend (say it as a sequence):**
+
+1. Start from the decision the result will change, not from the paper.
+2. Run the cheapest baseline first (hold position, copy-last, episode length, an action-only rule).
+3. Write the pass bar before the run (pre-registration), including n.
+4. Change one factor per ablation.
+5. Trust the instrument: check the measurement itself (strict checkpoint loads, timestamps, labels).
+6. Report intervals, resampling episodes, never frames.
+7. Read the failures: a taxonomy, not just a rate.
+8. Log everything with a manifest so anyone can rerun it.
+
+**Statistics to have at your fingertips:**
+
+| Situation | Tool | One-line reason |
+| --- | --- | --- |
+| One success rate, small n | Wilson interval | Wald collapses at 0 or 1 and under-covers; 9/10 is compatible with a 60% policy |
+| Two policies, different starts | Fisher exact test | exact at small n; 9/10 vs 6/10 gives p of about 0.30 |
+| Two policies, same starts | McNemar on discordant pairs, or a paired bootstrap | pairing cancels start difficulty, so fewer trials are needed |
+| Several policies | Holm correction | six pairwise tests at 0.05 give a 26% chance of a false win |
+| Planning n | power analysis | 50% vs 70% needs about 93 trials per policy unpaired |
+| Failure detector | AUROC with a CI, TPR at a fixed false-alarm rate | a threshold is a product decision, not 0.5 |
+| Rater agreement | Cohen's kappa | below 0.6, your failure taxonomy is ambiguous |
+
+**Protocol details that separate amateurs from professionals:** marked start positions, counterbalanced order (ABBA) against drift from battery, lighting and wear, a blind operator, success defined before the run, partial credit by stage (reach, grasp, lift, place) as a funnel, and a canary reference policy re-run to detect setup drift.
+
+**Proxies:** validation loss is a weak proxy for success (open-loop error on expert states is not closed-loop behaviour). Sim or offline metrics are only trustworthy after you measure their rank correlation with real success across many checkpoints.
+
+**Judges and reward models:** learned success detectors, progress estimators, and VLM judges. Always measure precision and recall against human labels before training on them or reporting them. Your own results show why (see the Shisso section): a zero-shot VLM judge caught 0 of 8 failures; a deterministic top-camera check had zero false positives; episode length alone scored an AUROC of 0.938 on a public benchmark, beating most clever signals.
+
+**One sentence to remember:** "Before I trust a number I ask what the cheapest baseline gets, how many trials it rests on, and whether the measurement itself was checked."
+
+## Deployment on the robot
+
+A policy that works in the notebook fails on the robot mostly for runtime reasons: latency, chunk boundaries, preprocessing mismatches and missing safety layers. You have measured all of these on an Orin.
+
+**The latency problem.** A VLA takes 200 to 1000 ms per chunk; the arm wants commands at 30 to 50 Hz. Action chunking bridges the gap.
+
+- Synchronous inference: the robot pauses while the model thinks. Visible stutter every chunk.
+- Asynchronous inference: compute the next chunk while executing the current one. The new chunk was planned from an older observation, so execution must start d steps into it (d = latency x control rate). Trigger early enough that the current chunk does not run out (starvation).
+- Plan on p99 latency, not the mean: jitter is what causes starvation.
+
+**Chunk boundaries.** The new chunk can disagree with the old one (another mode, drift), giving a jump. Fixes: temporal ensembling (ACT; costs inference every step and blurs decisions), blending, and real-time chunking (RTC, Physical Intelligence): freeze the actions that will run during inference and inpaint the rest consistently. Your measurement: a gradient-free prefix overwrite cut the median jump 72 to 74% at +0.4 ms in vla.cpp, while exact RTC guidance roughly doubled chunk time on the Orin.
+
+**Making models fit the edge:** fp16 / int8 (TensorRT, per-channel weights, percentile calibration), fewer denoising steps, cache the vision-language prefix across denoising steps, fewer image tokens, smaller models (SmolVLA), a C++ engine (vla.cpp: SmolVLA from 974 ms in PyTorch to 390 ms on the Orin NX). Verify numerical parity after every export.
+
+**Train/deploy skew checklist:** normalisation statistics, image preprocessing (RGB/BGR, resize, 0 to 255 vs 0 to 1, HWC vs CHW), camera-to-key mapping, action un-normalisation, control frequency, observation-history order, `model.eval()`.
+
+**Safety layer under the policy:** joint, velocity and workspace limits, rate limiting, a watchdog on stale observations (judge staleness from capture time, not receipt time), NaN guards, torque limits, an e-stop latch that needs a human reset. Log every clamp.
+
+**Fleet rollout:** checkpoint fingerprint check, shadow mode (run, do not act, compare), canary on one or two robots with rate-based guards, staged rollout, automatic rollback, monitors on success, interventions, latency and out-of-distribution inputs.
+
+**Talking point:** "On my Orin, three policies all reached 9/10 but at 59, 355 and 390 to 974 ms per chunk; the deployment question was never 'which is best' but 'which fits the control budget with margin'."
+
+## Engineering practice: training, reproducibility, debugging, agents
+
+Startups hire research engineers to multiply the team's throughput; the habits below are what that looks like day to day.
+
+**Training that does not waste GPU money**
+
+- Check the step-0 loss against its theoretical value (ln C for C classes); overfit one batch before any long run.
+- Warmup then cosine (or warmup-stable-decay), gradient clipping with the pre-clip norm logged, bf16 with fp32 master weights.
+- Exact resume: model, optimizer, scheduler, step, RNG and data-loader state. Without it, crash recovery silently changes results.
+- Scale: data parallel, then FSDP / ZeRO sharding when memory runs out; memory rule of thumb about 16 bytes per parameter for AdamW in mixed precision, before activations.
+- Cost discipline: you train on rented GPUs (vast.ai) and log the dollar cost of every run, failed attempts included (the 100-epoch LeWM cost about $3.30 plus $2.96 of failed attempts).
+
+**Reproducibility**
+
+- Every number gets a manifest: code commit, config hash, dataset fingerprint, checkpoint hash, seed.
+- Strict checkpoint loads. A `strict=False` load that silently drops keys is one of the most common silent failures in robot learning, and you have a story about it (next section).
+- Public artefacts: datasets and checkpoints on the Hugging Face Hub, reproduction code in a public repo, licences respected (DINOv3-derived weights published under the DINOv3 licence).
+
+**Debugging across layers.** When a robot regresses, bisect: data (new episodes, stats), model and code (diff, config, normalisation inside the checkpoint), runtime (camera exposure, latency, firmware), hardware (calibration, wear). Look at one real input image at inference before anything else.
+
+**Working with coding agents (a likely question, have a crisp answer)**
+
+- You run a one-person lab where Claude Code executes experiments on the Orin from a queue of work items; you write the protocol and the pass bar, the agent runs it.
+- What you learned: agents produce plausible code that is subtly wrong. Your guardrails: pre-registered bars, invariants as tests, a cheapest baseline every result must beat, strict loads, re-deriving key numbers yourself.
+- Concrete catches: a benchmark that timed a random-init model instead of the real one (the REKI latency number was void); a TurboVLA port that did not match the paper's code, so "TurboVLA ignores the instruction" had to be re-checked and corrected publicly.
+- Your stance: agents raise throughput; the engineer's job moves to specifying, verifying and deciding. That is why you are drilling by hand: to be able to check what agents write.
+
+## Shisso Robotics: what to talk about
+
+Shisso is your one-person lab that re-tests robot-learning papers on accessible hardware; its value in this conversation is a set of concrete results, honest no-gos and fixes you can tell in two minutes each. Numbers below come from your experiment log (October 2026): re-check any you plan to quote.
+
+**What it is, in three sentences.** Shisso (質素, "frugal, unpretentious") re-tests recent robot-learning papers (world models, VLAs, failure monitors, judges, chunking, edge latency) under three conditions: accessible hardware, cheapest baseline first, bar written before the run. Most papers are shown on expensive arms or in simulation; Shisso asks which claims survive on a cheap rig. Each paper page gives a two-line verdict ("paper's claim: tested / partly / not"; "on this rig: works / does not help / unclear"), and reproduction code lives in the public repo `paper-vs-hardware`.
+
+**The rig.** SO-101 arm with a leader arm for teleop (via LeLab), a Jetson Orin NX as the only robot computer, rented GPUs for training. Bowls task with two cameras (top, wrist); a long-horizon dataset with wooden blocks is in progress.
+
+**Public output to mention:** shissorobotics.com · `paper-vs-hardware` repo · the paper on alphaXiv (`paper-register-reproducibility`: robot-learning papers are tested in simulation or on expensive hardware, so nothing guarantees they work on a cheap rig; three failure classes, TurboVLA as a worked example) · checkpoints and rollouts on the Hugging Face Hub · LeRobot PRs (#4381 fixes a future-frame leak in VLA-JEPA, #4599 Jetson Docker image, #4425, draccus co-authorship) · vla.cpp PRs (#36 Orin benchmark, #38 ACT port) · first transformers PR · 2nd place HF x NVIDIA GTC hackathon · LeRobot trusted contributor and reviewer.
+
+**Stories (situation → what you did → result → what it changed):**
+
+| Story | What happened | The point |
+| --- | --- | --- |
+| World model as a chunk selector | A 100-epoch LeWM predicted well (0.31 vs 0.89 for copy-last), yet ranking the expert chunk first among 8 peaked at top-1 0.60. Diagnosis: an action-only rule with no model scored 0.68 to 0.90. | The benchmark measured kinematics, not world-model value. You changed the metric (regret) and the world model's role (evaluator and veto, not planner). |
+| World model as a monitor | Offline, the imagined latent anticipated failures better than policy identity (+0.18 AUROC); surprise spiked 1.8x on misses. Live, the calibrated reflex flagged almost every success. | Strong offline signal, not deployable as an alarm: kept in shadow mode. Shows you separate "interesting" from "usable". |
+| The strict-load bug | A latency benchmark loaded the world model with `strict=False` and a key remap; the encoder was random. Found by a strict-load check. | Timing stayed valid, latent results were voided. Now every load reports missing and unexpected keys. |
+| Judges for rollouts | Zero-shot Gemini judge caught 0/8 failures; Robometer zero-shot scored 0.58 AUROC on your data (episode length alone hit 0.938 on a public benchmark); a no-learning top-camera colour check had zero false positives; NVIDIA's Flora-Rewarder caught 8/8 with 2/42 false alarms. | Always run the dumb baseline; precision before recall for anything that labels training data. |
+| Reranking with a world model | Pre-check: picking the best of VLA-JEPA's 8 samples would cost 1.84x latency; simply averaging the 8 chunks got 45% of the oracle gain with no model. | A no-go decided for free before spending GPU money. |
+| Chunk boundaries on the edge | Exact RTC guidance doubled chunk time on the Orin; a gradient-free prefix overwrite cut the median jump 72 to 74%; ported into vla.cpp at +0.4 ms, default path bit-identical. | Research idea → measured on target → shipped in an engine. |
+| A wrong port, corrected | Your TurboVLA port did not match the paper's code; the public conclusion "TurboVLA ignores the instruction" had to be re-checked. You rewrote the plugin against upstream and flagged the correction. | Honesty about your own errors; the reason you now verify agent-written ports. |
+| A data leak upstream | LeRobot #4381: VLA-JEPA's training saw a future frame. You fixed it and it was merged. | You read other people's code at the level that catches leaks. |
+
+**What is next (shows direction):** a flagship comparison of ACT, SmolVLA and VLA-JEPA on the SO-101 (50+ rollouts each, failure breakdown, Orin latency); a reusable long-horizon dataset with wooden blocks; porting new policies into LeRobot as plugins (LeWAM, VLA-Corrector); a LeRobot / SO-101 adapter for an independent robot-evaluation framework (Inspect Robots).
+
+**Interesting threads to open if the mood is informal:**
+
+- "Most robot papers can't be checked on a cheap arm. What would it take for a field this hardware-bound to have reproducibility norms?"
+- "Episode length is a scarily good failure predictor. What does that say about how we benchmark monitors?"
+- "World models as evaluators before planners: is that how you see it too?"
+- "Small VLA + good recovery vs big VLA: where does your team sit?"
+
+## Questions they may ask, and how to answer
+
+In an informal chat the questions are open; what is scored is whether your answer has a number, a reason and an honest limit. Keep each answer under two minutes, then stop.
+
+| Question | What a strong answer contains |
+| --- | --- |
+| "Tell me about yourself." | The 60-second story from the cheat sheet, ending on what you want next. |
+| "Why robotics, why now, why leave a staff role?" | Long-term goal, what transfers (data, eval, systems, leading), the evidence you already invested (PRs, the lab, the rig). Chosen deliberately, not a jump. |
+| "What's the result you're most sure of?" | One number, its n, its interval, the baseline it beats, how you checked the measurement. |
+| "What didn't work?" | The world-model selector (G1b) or the VLM judge: the bar, the outcome, the mechanism, the decision it changed. |
+| "Which of your numbers would you not bet on?" | A real one: 10-trial success rates, or results before the strict-load check. Say what you changed. |
+| "How do you use AI coding agents?" | Agent runs, you specify and verify; guardrails; one catch (random-init benchmark, wrong port). |
+| "You don't have a PhD." | No apology. Ten years of shipping ML and evaluation systems, merged code in LeRobot / vla.cpp / transformers, reproduction speed, rigour on real hardware. A research engineer is judged on that. |
+| "How would you evaluate our policy?" | Ask the decision first; then fixed starts, pairing, power, a cheap baseline, a failure taxonomy, latency on target. |
+| "A model's val loss improves but the robot does not." | Covariate shift, multimodality averaged away, critical moments dominate success, wrong proxy; evaluate closed loop. |
+| "How would you set up our data pipeline?" | Edge QA, sync, catalogue, versioning and fingerprints, episode-level splits, a review queue for interventions, the flywheel with a number per stage. |
+| "A 300 ms VLA on a 30 Hz loop?" | d = 9 steps; async chunks with delay-aware switching; trigger on p99; RTC or prefix overwrite at boundaries; fallback when starved. |
+| "What would you do in your first month here?" | Reproduce their main baseline end to end, measure its evaluation noise, ship one tool that saves the team robot-hours. Ask what is blocking them now. |
+| "What's your take on world models vs more data?" | Data wins for policy success today; world models earn their place as evaluators, monitors and cheap counterfactuals first; name the experiment that would change your mind. |
+| "Where do you see yourself in two years?" | Owning evaluation or data for a policy that runs on many robots; deep in the stack, not a manager. |
+
+**Mistakes to avoid:** talking for five minutes without a number; listing tools instead of results; sounding defensive about the missing PhD; claiming a result you cannot explain to the next "why"; criticising other labs' papers without showing your own measurement.
+
+## Open debates to have an opinion on
+
+Informal chats drift into the field's open questions; having a view with a reason and a falsifying experiment reads as research maturity. Hold each view loosely and say what would change it.
+
+| Debate | Side A | Side B | Your view (adjust to taste) |
+| --- | --- | --- | --- |
+| Scale data or scale models? | Bigger generalist VLAs (pi0.5, GR00T) | Diverse data and good curation matter more | Diversity of scenes and objects first; size helps once data is diverse. |
+| Generalist or specialist? | One foundation policy for everything | Narrow policies tuned per task / customer | Generalist backbone, specialist fine-tune and evaluation per deployment. |
+| World models: planners or evaluators? | Latent planning (V-JEPA 2-AC, DINO-WM) will replace policies | Useful for evaluation, monitoring, data | Evaluators and monitors first; your G1b and G10 results are the evidence. |
+| JEPA or video generation? | Predict latents: cheap, ignores irrelevant detail | Predict pixels: interpretable, a simulator | JEPA for a small team on the edge; video models where a simulator is the product. |
+| Imitation or RL? | Demos are the cheapest signal | RL beats demo quality and fixes the last mile | Imitation first, RL fine-tuning once a reliable reward and resets exist. |
+| Sim or real data? | Simulation scales (locomotion proves it) | Contact-rich manipulation needs real data | Sim for locomotion and pretraining, real for contact-rich manipulation. |
+| Humanoids or arms? | General form factor for human spaces | Arms and wheels are cheaper and ready now | Value ships today on arms; humanoids are a bet on the long run. |
+| VLM judges for success? | Scalable, no labels | Unreliable without calibration | Only after measuring precision and recall on your own labels (yours caught 0/8). |
+| Benchmarks: sim or real? | Sim benchmarks are reproducible | Only real-world success matters | Report both, with the measured correlation between them. |
+| Cheap hardware: toy or signal? | Results don't transfer to industrial arms | Cheap rigs are where most builders are | Relative comparisons and methodology transfer; absolute numbers do not. |
+
+## Questions to ask them
+
+Good questions show you already think like a member of the team; pick three, and listen for where your stories fit.
+
+**About the work**
+
+1. What does a research engineer own end to end in the first three months?
+2. How do you evaluate a new policy today: how many trials, how many robots, who runs them, how long does a comparison take?
+3. What is your biggest bottleneck right now: data collection, evaluation throughput, training compute, or deployment?
+4. Where does your data come from (teleop, customers' sites, simulation, human video), and how do you decide what to collect next?
+5. What runs on the robot and what runs off-board? What latency budget do you design for?
+6. How do you decide a result is real enough to build on?
+
+**About the team and company**
+
+7. How do research scientists and research engineers split the work here?
+8. What did the team change its mind about in the last six months, and why?
+9. What would make someone in this role clearly successful after a year?
+10. How do you use coding agents internally, and how do you check their output?
+
+**Listen for:** a bottleneck in evaluation or data (your strongest stories), a latency problem (your Orin work), or a need to reproduce papers fast (Shisso is exactly that).
+
+## Glossary for quick recall
+
+One line each, for the words that come up fastest in a robot-learning conversation.
+
+| Term | One line |
+| --- | --- |
+| Action chunk | A sequence of future actions predicted at once, partly executed, then re-planned. |
+| Temporal ensembling | ACT's averaging of overlapping chunk predictions at each step. |
+| RTC (real-time chunking) | Async inference that freezes the actions executing during inference and inpaints the rest. |
+| Flow matching | Learn a velocity field from noise to data; sample with a few Euler steps. |
+| Diffusion Policy | Generate actions by iterative denoising; captures multimodality, slow. |
+| CFG | Classifier-free guidance: mix conditional and unconditional predictions to strengthen conditioning. |
+| VLA | Vision-language-action model: a VLM backbone plus an action head. |
+| Action expert | The smaller transformer in pi0 / SmolVLA that generates actions while attending to the VLM. |
+| FAST | Action tokenizer: DCT over the chunk, quantise, BPE. |
+| LoRA | Low-rank adapters on frozen weights for cheap fine-tuning. |
+| CVAE | Conditional VAE; in ACT, a latent captures demo style. |
+| DAgger | Run the policy, have an expert label the visited states, retrain. |
+| Covariate shift | The policy visits states the training data never covered. |
+| JEPA | Joint-embedding predictive architecture: predict representations, not pixels. |
+| SIGReg | LeJEPA / LeWM regulariser: push embeddings toward an isotropic Gaussian via random 1-D projections. |
+| Collapse | Encoder outputs a constant or low-rank code; measured with effective rank. |
+| CEM | Cross-entropy method: sample action sequences, keep the elites, refit, repeat. |
+| MPC | Re-plan every step over a horizon, execute only the first actions. |
+| Linear probe | A linear model reading a property (arm pose) from frozen features. |
+| Copy-last | Baseline that predicts the future equals the present. |
+| Wilson interval | Confidence interval for a success rate that behaves at small n. |
+| McNemar | Paired test on discordant outcomes (same starts, two policies). |
+| AUROC | Probability a failure scores above a success; threshold-free. |
+| Pre-registration | Writing the metric, n and pass bar before running. |
+| Open X-Embodiment | Pooled multi-robot dataset from many labs. |
+| LeRobot | Hugging Face's robot-learning library: datasets, policies, hardware drivers. |
+| SO-101 | Low-cost open-source 6-servo arm used with LeRobot. |
+| vla.cpp | C++ inference engine for VLAs on edge devices. |
+| Jetson Orin NX | NVIDIA edge computer; your on-robot inference box. |
