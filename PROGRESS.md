@@ -16,6 +16,9 @@ Mark ✅ solved alone · 🟡 needed a hint · ❌ looked at the solution. Redo 
 | E10 | Wilson, Fisher, trials | 30 |  |  |  |  |
 | E11 | McNemar, paired bootstrap, Holm | 25 |  |  |  |  |
 | E12 | Async chunks | 30 |  |  |  |  |
+| E13 | JEPA step, EMA target | 30 |  |  |  |  |
+| E14 | SIGReg + effective rank | 35 |  |  |  |  |
+| E15 | CEM planning | 25 |  |  |  |  |
 
 ## Cheat sheet
 
