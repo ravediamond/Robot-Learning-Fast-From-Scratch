@@ -35,7 +35,7 @@ Genesis. Paris loops lean practical: Mistral = PyTorch from memory, HF = take-ho
 1-hour programming + robotics technicals.
 
 Time split recommended by the research: transformers 30% · DSA + practical systems 25% · robot-learning code 25% ·
-debugging + take-home 20%. Quizzes and design on top, every day, because that is where people fail.
+debugging + take-home 20%. Quizzes and design on top, because that is where people fail.
 
 ## Setup (once)
 
@@ -45,80 +45,73 @@ uv run pytest bank/t1_transformers -k e01     # fails: your turn
 git fetch origin solutions:solutions          # solutions, model answers and bug lists live there
 ```
 
-## One session (60 min)
+## How to do one exercise
 
-| Min | Do |
+1. Read only the docstring. AI off. Write it; say tensor shapes out loud while you type.
+2. Run its tests. Stuck: the exercise's "Stuck? read this" in the tier README, then its section in `lessons/`.
+   Truly stuck: read the solution as a worked example (`git diff master solutions -- <file>`), close it, rewrite it
+   from a blank file later.
+3. Answer its follow-ups out loud, then open the answers.
+4. Answer a few questions from the quiz file of the same domain (table below).
+5. Log it in `PROGRESS.md`.
+
+Each docstring gives a "Budget": that is the time the round allows in a real interview, a target, not a schedule.
+**Done = solved alone from a blank file, a few days later, within that budget.**
+
+## Knowledge map: what each exercise teaches you
+
+| Domain | After it you can | Core exercises | Labs | Quiz |
+|---|---|---|---|---|
+| **Transformers and LLM internals** | write attention (causal, padding, GQA, cross), RoPE, norms, MoE, a KV-cached decoder, sampling, cross-entropy; compute params, FLOPs, memory | E01–E08, E15 | L06–L08 (GPT-2 from scratch, real weights) | `llm-and-scaling` |
+| **PyTorch foundations** | shapes, broadcasting, autograd by hand, modules, a training loop that does not blow up | (assumed by all) | L01–L05 | `ml-fundamentals` |
+| **Practical systems coding** | O(1) cache, idempotent sync with retries, data validation, time alignment, numerics, in-place linear algebra | E09–E14 | — | `math-prob-stats` (E) |
+| **Algorithms (LeetCode mediums)** | hash maps, stacks, sliding windows, heaps, BFS/DFS, graphs, DP, design | — | `leetcode/` w1–w8 | — |
+| **Robot data** | episode windows, splits without leakage, normalisation, LeRobot format, QA, curation, mixtures, video at scale, flywheel | E11, E16, E17 | L14, L29–L33 | `robot-learning` (E) |
+| **Training** | warmup + cosine, accumulation, clipping, exact resume, DDP | E18 | L05, L40 | `ml-fundamentals` (D) |
+| **Imitation-learning policies** | BC with chunks, ACT, flow matching, diffusion, tokenizers, LoRA, CFG, DAgger, closed-loop evaluation | E19–E22, E25, E32 | L09, L15–L19 | `robot-learning` (A) |
+| **VLM / VLA** | CLIP/SigLIP, visual tokens, block masks, a mini VLA | E22, E25 | L11–L13 | `robot-learning` (C), `llm-and-scaling` (H) |
+| **Evaluation and statistics** | Wilson, Fisher, power, McNemar, paired bootstrap, Holm, AUROC monitors, protocols, failure taxonomy, latency stats, reproducibility | E23, E24 | L21–L28 | `math-prob-stats` (B), `robot-learning` (F) |
+| **Deployment on the robot** | async chunks, RTC, export with parity, quantisation, safety layer, fleet rollout, checkpoint forensics | E31, E39 | L34–L39 | `robot-learning` (G) |
+| **Robotics math and control** | quaternions, SE(3), cameras, FK/IK, Kalman, PID, MuJoCo, IoU/NMS | E26–E30 | L10, L41–L43 | `robotics-fundamentals` |
+| **World models and self-supervision** | SIGReg, collapse metrics, JEPA with EMA, CEM planning, probes, a mini LeWM | E33–E35 | L44–L46 | `robot-learning` (D) |
+| **Reinforcement learning** | GAE, PPO, SAC, IQL, advantage conditioning, reward models | E36 | L20, L47–L50 | `ml-fundamentals` (G), `robot-learning` (B) |
+| **Debugging** | find silent one-line bugs in training, attention and deployment code | E37–E39 | L51 + every lab's `review_*.py` | — |
+| **Talking** | robot system design, your project deep-dive, pushback | — | `design/`, `takehome/` | `project-deep-dive` |
+
+## Order
+
+Ordered by what interviews ask most, then by your angle (data / evaluation / deployment). Go down the list at your own
+pace; skip ahead to a domain when an interview with a matching team is coming (table below).
+
+1. **Transformers (Mistral's live round):** E01 → E06 → E07 → E08 → E15
+2. **Debugging:** E37
+3. **Practical systems (PI, GDM, Covariant):** E09 → E10 → E11
+4. **Data and training:** E16 → E17 → E18 → E19
+5. **Policies:** E21 → E20
+6. **Evaluation and statistics (your edge):** E23 → E24
+7. **Deployment:** E39 → E31
+8. **Robotics math (the robotics quiz):** E26 → E28 → E27
+9. **Rest of the core:** E02 → E03 → E04 → E05 · E12 → E13 → E14 · E22 → E25 · E29 → E30 · E38 · E32 → E33 → E34 → E35 → E36
+10. **Labs, by domain**, starting with your angle: L21–L28 → L29–L33 → L34–L39 → L51, then any other domain
+
+Alongside, whenever you like: the quiz file of the domain you are in, one design prompt now and then (D1, D3, D4 first),
+a few LeetCode drills, and the take-home once E16–E24 are done.
+
+**Interview coming up? Jump to:**
+
+| Team | Do first |
 |---|---|
-| 0–35 | **One core exercise, cold.** Timer on, AI off. Read only the docstring. Say tensor shapes out loud while you type. Run the tests when you think you are done. |
-| (stuck 10 min) | Read **only** that exercise's "Stuck? read this" in the tier README; still stuck, the matching section in `lessons/`. After 20 min: read the solution as a worked example (`git diff master solutions -- <file>`), close it, write it again from scratch. |
-| 35–45 | **Follow-ups out loud** (tier README), as if to an interviewer. Then open the answers. |
-| 45–57 | **8–10 quiz questions** (`quiz/`), out loud, then open. Phone-friendly: read them on GitHub on the bike too. |
-| 57–60 | Log in `PROGRESS.md`: time, first bug, follow-ups and quiz questions missed. |
-
-Labs, extra exercises and LeetCode are a library, not part of the daily session (see "The library" below).
-
-**Done = under budget from a blank file, 48 hours later, AI off.** Over budget: redo it 48 h later.
-**Quiz done = answered right twice, 3+ days apart.**
-
-## The path: 20 sessions, nothing else required
-
-Time is the constraint, so the default is a fixed, short path: **20 sessions of 1 hour** (4 weeks at 5 a week, or
-less with weekend sessions). It covers every round that is reported. Each session = one exercise (35 min) + its
-follow-ups (10 min) + 8 quiz questions (12 min). Do it in this order and do not open anything else unless an
-interview needs it.
-
-| # | Exercise | Quiz (8 questions) | Why |
-|---|---|---|---|
-| 1 | E01 MHA from scratch | `llm-and-scaling` | Mistral's live round, verbatim |
-| 2 | E06 decoder + KV cache | `llm-and-scaling` | Mistral's "basic inference loop" |
-| 3 | E07 sampling + E08 cross-entropy | `llm-and-scaling` | same round, small pieces |
-| 4 | E15 shapes and GPT-2 param count | `llm-and-scaling` | Tesla / Mistral internals |
-| 5 | E37 fix the BC script (7 bugs) | `ml-fundamentals` | ML debugging round |
-| 6 | E09 LRU cache | `ml-fundamentals` | reported (PI) |
-| 7 | E10 sync to a mock DB | `ml-fundamentals` | reported (GDM robotics) |
-| 8 | E11 validate robot records | `ml-fundamentals` | reported style (Covariant) + your data angle |
-| 9 | E16 trajectory windows | `math-prob-stats` | data roles |
-| 10 | E18 training loop + exact resume | `math-prob-stats` | every RE loop assumes it |
-| 11 | E19 BC with chunks, closed loop | `robot-learning` | the take-home in miniature |
-| 12 | E21 flow matching | `robot-learning` | pi0 / SmolVLA head |
-| 13 | E20 ACT pieces | `robot-learning` | most common LeRobot baseline |
-| 14 | E23 Wilson, Fisher, trials | `math-prob-stats` | your edge |
-| 15 | E24 McNemar, paired bootstrap, Holm | `math-prob-stats` | your edge |
-| 16 | E39 fix the policy runtime | `robot-learning` | deployment bugs |
-| 17 | E26 rotations | `robotics-fundamentals` | robotics quiz |
-| 18 | E28 planar arm FK / IK | `robotics-fundamentals` | robotics quiz |
-| 19 | E31 async chunks on a fast loop | `robotics-fundamentals` | latency design |
-| 20 | take-home (90 min, AI allowed) | `project-deep-dive` | PI / HF format |
-
-**Weekends (optional, 1 hour):** design D1, then D3, then D4 (35 min each, recorded) · 5 LeetCode drills from
-`leetcode/w1`–`w3` (GDM and 1X ask "straightforward" mediums).
-
-**Apply in parallel.** Send the Mistral application after session 4; the path keeps running while interviews get
-scheduled.
-
-## The library: open only when a specific loop needs it
-
-Everything below is optional. It exists so you never have to go back to the old repo; it is not a second course.
-
-| Interview coming up with… | Open |
-|---|---|
-| a transformer-heavy loop (Mistral, an LLM lab) | E02–E05, L07–L08 (GPT-2 from scratch, real weights) |
-| a VLA team (PI, HF, Figure) | E22, E25, L11–L13 |
-| a data / evaluation / deployment role (your angle) | ★★ labs: L21–L23, L29, L34, L37, L51 (pick 3, not all) |
-| Uma / AMI (world models) | E33–E35, L44–L46 |
-| 1X / RL questions | E36, L47–L48 |
-| Wandercraft / heavy robotics | E27, E29, E30, L41–L43 |
-| PyTorch feels foreign on E01 | L01–L04, then back to E01 |
-
-The full lab list and priorities: `labs/README.md`. Lessons for any topic: `lessons/` (each file starts with a
-"section → exercise" table).
-
-**Stop rule:** if a session runs past 75 minutes, stop, log where you were stuck, and continue tomorrow. The old
-course failed because sessions silently grew to 2 hours.
+| Mistral / an LLM lab | transformers domain + L07–L08 + `llm-and-scaling` |
+| PI, HF, Figure (VLA) | policies + VLA domains (E21, E20, E22, E25, L11–L13) + take-home |
+| Data / eval / deploy roles (Uma data, fleet) | data, evaluation, deployment domains + design D5, D6, D9 |
+| Uma world models, AMI Labs | world-models domain (E33–E35, L44–L46) + design D8 |
+| 1X | RL domain (E36, L47–L48) + `ml-fundamentals` (G) |
+| Wandercraft, GDM robotics | robotics domain (E26–E30, L41–L43) + `robotics-fundamentals` + design D1 |
+| PyTorch feels foreign on E01 | L01–L04 first, then back to E01 |
 
 ## Rules
 1. No AI in exercise files. Ask AI for concepts or hints only, after 10 minutes alone (`CLAUDE.md` puts Claude Code in tutor mode).
-2. Solutions only after green tests, or after 20 minutes truly stuck (then rebuild from blank within 48 h).
+2. Solutions only after green tests, or after 20 minutes truly stuck (then rebuild it from blank a few days later).
 3. Shapes in comments on every tensor line.
 4. Honest `PROGRESS.md`.
 
