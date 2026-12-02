@@ -6,7 +6,7 @@ interview loops actually ask (2024–2026 reports) and from your angle: data, ev
 | What | Why it is in the 20% |
 |---|---|
 | **[Cheat sheet](prep/research-engineer-chat-prep.md)**: your 60-second story, 3 things to land, numbers, Shisso stories, likely questions | Without a PhD, your project deep-dive and how you talk about real results is the biggest lever. Every loop has this round. |
-| **15 exercises** (below) | The coding rounds that are reported, the robot code your stories rest on, and JEPA world models for Uma / AMI Labs. |
+| **16 exercises** (below) | The coding rounds that are reported, the robot code your stories rest on, JEPA world models for Uma / AMI Labs, and the core of RL. |
 | **[Top 50 questions](quiz/top-50.md)** | The fundamentals quizzes (ML, robotics, LLM) are where experienced engineers fail through rustiness. |
 | **[3 design prompts](design/README.md)** + interviewer pushes | The open-ended robot design round is the reported rejection point. |
 | **[One take-home](takehome/README.md)** (90 min, AI allowed) | PI, HF, 1X and Covariant use take-homes or AI-assisted mini-projects. |
@@ -14,7 +14,7 @@ interview loops actually ask (2024–2026 reports) and from your angle: data, ev
 Everything else (the other exercises, 51 labs, LeetCode, lessons, 270 questions) is archived on the branches
 `archive/full-library` and `archive/full-library-solutions`. Open them only if a specific interview needs more.
 
-## The 15 exercises, in order
+## The 16 exercises, in order
 
 | # | Exercise | Gives you | Evidence |
 |---|---|---|---|
@@ -33,9 +33,10 @@ Everything else (the other exercises, 51 labs, LeetCode, lessons, 270 questions)
 | E13 | Action-conditioned JEPA step, EMA target, stop-gradient | how V-JEPA 2-AC / DINO-WM-style world models train | Uma RE World Models JD ("JEPA experience highly valued"), AMI Labs |
 | E14 | SIGReg + effective rank | anti-collapse, the regulariser of the LeWM you trained | same; your LeWM deep-dive |
 | E15 | CEM planning in latent space | how a world model picks actions, and why it plans worse than it predicts | same; your G1b story |
+| E16 | GAE + PPO clipped objective | RL on top of imitation; learned rewards | 1X RL design question, GDM robotics quiz |
 
 Folders: `bank/t1_transformers` (E01–E03), `bank/t5_debug` (E04), `bank/t2_systems` (E05–E06),
-`bank/t3_robot_learning` (E07–E11), `bank/t4_deployment` (E12), `bank/t6_world_models` (E13–E15). Each folder's README has, per exercise, a short
+`bank/t3_robot_learning` (E07–E11), `bank/t4_deployment` (E12), `bank/t6_world_models` (E13–E15), `bank/t7_rl` (E16). Each folder's README has, per exercise, a short
 "Stuck? read this", follow-up questions an interviewer would ask, and their answers.
 
 ## How to do one exercise
@@ -57,7 +58,8 @@ days later, within that budget.**
 4. **E07 → E08 → E09**, then the take-home.
 5. **E10 → E11 → E12**.
 6. **E13 → E14 → E15**. Move them before E10 if a world-model interview (Uma, AMI Labs) comes first.
-7. Alongside, whenever you have a few minutes: questions from `quiz/top-50.md` (section F before any chat), and the
+7. **E16**, before any RL-heavy loop (1X, Google DeepMind).
+8. Alongside, whenever you have a few minutes: questions from `quiz/top-50.md` (section F before any chat), and the
    design prompts D1 → D2 → D3.
 
 ## Setup
