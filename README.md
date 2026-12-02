@@ -6,6 +6,7 @@ interview loops actually ask (2024–2026 reports) and from your angle: data, ev
 | What | Why it is in the 20% |
 |---|---|
 | **[Cheat sheet](prep/research-engineer-chat-prep.md)**: your 60-second story, 3 things to land, numbers, Shisso stories, likely questions | Without a PhD, your project deep-dive and how you talk about real results is the biggest lever. Every loop has this round. |
+| **[PyTorch snippets](prep/pytorch-snippets.md)**: the idioms in every policy repo, with the gotchas | Read and write PyTorch fluently in the live round, and spot an agent's silent bugs. Every block is run by `scripts/check_snippets.py`. |
 | **18 exercises** (below) | The coding rounds that are reported, the robot code your stories rest on, JEPA world models for Uma / AMI Labs, and the core of RL. |
 | **[Top 50 questions](quiz/top-50.md)** | The fundamentals quizzes (ML, robotics, LLM) are where experienced engineers fail through rustiness. |
 | **[3 design prompts](design/README.md)** + interviewer pushes | The open-ended robot design round is the reported rejection point. |
@@ -54,7 +55,8 @@ days later, within that budget.**
 
 ## Order of everything
 
-1. **Today:** the cheat sheet; say the 60-second story out loud twice.
+1. **Today:** the cheat sheet; say the 60-second story out loud twice. Then sections 1–5 of the PyTorch snippets
+   (the rest after E04 and E18).
 2. **E01 → E02 → E03**, then apply to Mistral.
 3. **E04**, then **E05 → E06 → E17**.
 4. **E07 → E08 → E09**, then the take-home.
