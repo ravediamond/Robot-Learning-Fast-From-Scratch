@@ -55,23 +55,66 @@ git fetch origin solutions:solutions          # solutions, model answers and bug
 | 45–57 | **8–10 quiz questions** (`quiz/`), out loud, then open. Phone-friendly: read them on GitHub on the bike too. |
 | 57–60 | Log in `PROGRESS.md`: time, first bug, follow-ups and quiz questions missed. |
 
-Plus 15 min of `leetcode/` on most days (a week folder at a time). From week 2: one design prompt (35 min, recorded)
-and one take-home per week. Labs (1 hour each, their own protocol in `labs/README.md`) replace a core session when a
-core exercise shows a gap or a lab matches the role you interview for next.
+Labs, extra exercises and LeetCode are a library, not part of the daily session (see "The library" below).
 
 **Done = under budget from a blank file, 48 hours later, AI off.** Over budget: redo it 48 h later.
 **Quiz done = answered right twice, 3+ days apart.**
 
-## Order (built around your applications)
+## The path: 20 sessions, nothing else required
 
-| When | Core exercises | Labs | Quiz / design | Why now |
-|---|---|---|---|---|
-| Days 1–5 (Mistral first) | E01, E06, E07, E08, E15, E38 | L01–L04 only if E01 feels impossible | `llm-and-scaling` | Mistral's live round, verbatim, and their LLM quiz |
-| Days 6–10 | E09, E10, E11, E13 · E16, E17, E18, E19 · E37 | L07, L08 (GPT-2) | `ml-fundamentals` · design D1 | practical rounds + the data/eval angle you apply with |
-| Days 11–15 | E21, E20, E23, E24 · E39 · E26, E27, E28 | L21–L23, L29, L51 | `robotics-fundamentals`, `math-prob-stats` · D3, D4 · take-home | robot code, your stats edge, the robotics quiz |
-| Days 16–20 | E02–E05 · E12, E14 · E22, E25 · E29–E31 | L14, L20, L24–L27, L34–L37 | `robot-learning`, `project-deep-dive` · D5, D6 | breadth + your data/eval/deploy edge |
-| Before a specific team | E32–E36 | VLA teams: L09–L13 · Uma / AMI: L44–L46 · 1X: L47–L48 · Wandercraft: L41–L43 | D8 | match the loop you face next |
-| Any time after | — | the rest of the ★★ labs, then ★ | second pass of missed questions | depth |
+Time is the constraint, so the default is a fixed, short path: **20 sessions of 1 hour** (4 weeks at 5 a week, or
+less with weekend sessions). It covers every round that is reported. Each session = one exercise (35 min) + its
+follow-ups (10 min) + 8 quiz questions (12 min). Do it in this order and do not open anything else unless an
+interview needs it.
+
+| # | Exercise | Quiz (8 questions) | Why |
+|---|---|---|---|
+| 1 | E01 MHA from scratch | `llm-and-scaling` | Mistral's live round, verbatim |
+| 2 | E06 decoder + KV cache | `llm-and-scaling` | Mistral's "basic inference loop" |
+| 3 | E07 sampling + E08 cross-entropy | `llm-and-scaling` | same round, small pieces |
+| 4 | E15 shapes and GPT-2 param count | `llm-and-scaling` | Tesla / Mistral internals |
+| 5 | E37 fix the BC script (7 bugs) | `ml-fundamentals` | ML debugging round |
+| 6 | E09 LRU cache | `ml-fundamentals` | reported (PI) |
+| 7 | E10 sync to a mock DB | `ml-fundamentals` | reported (GDM robotics) |
+| 8 | E11 validate robot records | `ml-fundamentals` | reported style (Covariant) + your data angle |
+| 9 | E16 trajectory windows | `math-prob-stats` | data roles |
+| 10 | E18 training loop + exact resume | `math-prob-stats` | every RE loop assumes it |
+| 11 | E19 BC with chunks, closed loop | `robot-learning` | the take-home in miniature |
+| 12 | E21 flow matching | `robot-learning` | pi0 / SmolVLA head |
+| 13 | E20 ACT pieces | `robot-learning` | most common LeRobot baseline |
+| 14 | E23 Wilson, Fisher, trials | `math-prob-stats` | your edge |
+| 15 | E24 McNemar, paired bootstrap, Holm | `math-prob-stats` | your edge |
+| 16 | E39 fix the policy runtime | `robot-learning` | deployment bugs |
+| 17 | E26 rotations | `robotics-fundamentals` | robotics quiz |
+| 18 | E28 planar arm FK / IK | `robotics-fundamentals` | robotics quiz |
+| 19 | E31 async chunks on a fast loop | `robotics-fundamentals` | latency design |
+| 20 | take-home (90 min, AI allowed) | `project-deep-dive` | PI / HF format |
+
+**Weekends (optional, 1 hour):** design D1, then D3, then D4 (35 min each, recorded) · 5 LeetCode drills from
+`leetcode/w1`–`w3` (GDM and 1X ask "straightforward" mediums).
+
+**Apply in parallel.** Send the Mistral application after session 4; the path keeps running while interviews get
+scheduled.
+
+## The library: open only when a specific loop needs it
+
+Everything below is optional. It exists so you never have to go back to the old repo; it is not a second course.
+
+| Interview coming up with… | Open |
+|---|---|
+| a transformer-heavy loop (Mistral, an LLM lab) | E02–E05, L07–L08 (GPT-2 from scratch, real weights) |
+| a VLA team (PI, HF, Figure) | E22, E25, L11–L13 |
+| a data / evaluation / deployment role (your angle) | ★★ labs: L21–L23, L29, L34, L37, L51 (pick 3, not all) |
+| Uma / AMI (world models) | E33–E35, L44–L46 |
+| 1X / RL questions | E36, L47–L48 |
+| Wandercraft / heavy robotics | E27, E29, E30, L41–L43 |
+| PyTorch feels foreign on E01 | L01–L04, then back to E01 |
+
+The full lab list and priorities: `labs/README.md`. Lessons for any topic: `lessons/` (each file starts with a
+"section → exercise" table).
+
+**Stop rule:** if a session runs past 75 minutes, stop, log where you were stuck, and continue tomorrow. The old
+course failed because sessions silently grew to 2 hours.
 
 ## Rules
 1. No AI in exercise files. Ask AI for concepts or hints only, after 10 minutes alone (`CLAUDE.md` puts Claude Code in tutor mode).
