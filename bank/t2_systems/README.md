@@ -44,3 +44,22 @@ we in? 3. 10M records: what changes? 4. Who wins a conflict?
    concurrency, exponential backoff with jitter, a dead-letter list.
 4. Never silently: last-writer-wins loses data. Report, keep both, or use a merge rule the data owner signs off on.
 </details>
+
+---
+
+### E17 · Validate and clean frame records · 35 min · reported style (Covariant; data roles)
+**Stuck?** Validate first (try/except KeyError/TypeError, lengths, `math.isfinite`, beware `bool` is an `int`),
+group by episode, stable sort by t, drop duplicate t, count gaps (dt > 1.5/fps) and limit violations, then
+quarantine.
+
+**Follow-ups:** 1. Why quarantine instead of delete? 2. What other checks would you add for robot data?
+3. Where does this run: on the robot or in the cloud?
+<details><summary>Answers</summary>
+
+1. You need to audit the failures (a broken camera, an operator habit) and maybe recover data; deletion hides
+   the signal.
+2. Frozen camera (identical frames), dead joints (zero variance), action→state lag, idle starts, gripper limits,
+   episode length outliers, timestamp drift between sensors, task-label mismatch.
+3. Cheap checks at the edge (reject before upload, alert the operator now); heavy ones (video decode, dedup across
+   the fleet) in the cloud.
+</details>

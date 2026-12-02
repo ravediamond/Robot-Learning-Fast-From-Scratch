@@ -20,6 +20,8 @@ Mark ✅ solved alone · 🟡 needed a hint · ❌ looked at the solution. Redo 
 | E14 | SIGReg + effective rank | 35 |  |  |  |  |
 | E15 | CEM planning | 25 |  |  |  |  |
 | E16 | GAE + PPO clip | 20 |  |  |  |  |
+| E17 | Validate frame records | 35 |  |  |  |  |
+| E18 | Fix the policy runtime (5 bugs) | 25 |  |  |  |  |
 
 ## Cheat sheet
 
