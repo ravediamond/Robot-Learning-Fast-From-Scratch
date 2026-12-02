@@ -21,8 +21,8 @@ class PolicyRuntime:
 
     @staticmethod
     def preprocess_image(img_hwc_uint8):
-        x = torch.as_tensor(img_hwc_uint8).float() / 255.0  #@bug x = torch.as_tensor(img_hwc_uint8).float()
-        return x.permute(2, 0, 1)  #@bug return x.reshape(x.shape[2], x.shape[0], x.shape[1])
+        x = torch.as_tensor(img_hwc_uint8).float()
+        return x.reshape(x.shape[2], x.shape[0], x.shape[1])
 
     @torch.no_grad()
     def act(self, img_hwc_uint8, state):
@@ -31,9 +31,8 @@ class PolicyRuntime:
         self.hist.append(frame)
         while len(self.hist) < self.hist.maxlen:
             self.hist.appendleft(self.hist[0])  # pad at episode start by repeating the oldest frame
-        frames = list(self.hist)  #@bug frames = list(self.hist)[::-1]
+        frames = list(self.hist)[::-1]
         imgs = torch.stack([f[0] for f in frames])[None]
         states = torch.stack([f[1] for f in frames])[None]
         a = self.model(imgs, states)[0]
-        a = a * self.act_std + self.act_mean  #@bug <deleted>
-        return a.clamp(self.low, self.high)  #@bug return a
+        return a

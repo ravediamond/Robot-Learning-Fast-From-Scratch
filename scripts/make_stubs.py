@@ -2,7 +2,7 @@
 
 Used to build the exercises (`bank/`) on `master` from the `solutions` branch.
 
-    python scripts/make_stubs.py bank
+    python scripts/make_stubs.py bank            # or several folders
 
 Two markers:
 - A block between `# >>> SOLUTION` and `# <<< SOLUTION` becomes `raise NotImplementedError("TODO")`.
@@ -51,4 +51,5 @@ def main(root: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "bank")
+    for root in sys.argv[1:] or ["bank"]:
+        main(root)
