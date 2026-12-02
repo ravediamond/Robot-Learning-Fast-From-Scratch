@@ -1,33 +1,35 @@
 # Progress
 
-## The path (20 sessions; this is the only required part)
+## Order (top README); mark ✅ alone · 🟡 hint · ❌ looked at the solution
 
-| # | Exercise | Date | Time (min) | Over 75 min? | Quiz misses | Redo 48 h done |
-|---|---|---|---|---|---|---|
-| 1 | E01 |  |  |  |  |  |
-| 2 | E06 |  |  |  |  |  |
-| 3 | E07 + E08 |  |  |  |  |  |
-| 4 | E15 |  |  |  |  |  |
-| 5 | E37 |  |  |  |  |  |
-| 6 | E09 |  |  |  |  |  |
-| 7 | E10 |  |  |  |  |  |
-| 8 | E11 |  |  |  |  |  |
-| 9 | E16 |  |  |  |  |  |
-| 10 | E18 |  |  |  |  |  |
-| 11 | E19 |  |  |  |  |  |
-| 12 | E21 |  |  |  |  |  |
-| 13 | E20 |  |  |  |  |  |
-| 14 | E23 |  |  |  |  |  |
-| 15 | E24 |  |  |  |  |  |
-| 16 | E39 |  |  |  |  |  |
-| 17 | E26 |  |  |  |  |  |
-| 18 | E28 |  |  |  |  |  |
-| 19 | E31 |  |  |  |  |  |
-| 20 | take-home |  |  |  |  |  |
+| # | Exercise | Done | Solved alone? | First bug / where stuck | Redo (days later) |
+|---|---|---|---|---|---|
+| 1 | E01 |  |  |  |  |
+| 2 | E06 |  |  |  |  |
+| 3 | E07 |  |  |  |  |
+| 4 | E08 |  |  |  |  |
+| 5 | E15 |  |  |  |  |
+| 6 | E37 |  |  |  |  |
+| 7 | E09 |  |  |  |  |
+| 8 | E10 |  |  |  |  |
+| 9 | E11 |  |  |  |  |
+| 10 | E16 |  |  |  |  |
+| 11 | E17 |  |  |  |  |
+| 12 | E18 |  |  |  |  |
+| 13 | E19 |  |  |  |  |
+| 14 | E21 |  |  |  |  |
+| 15 | E20 |  |  |  |  |
+| 16 | E23 |  |  |  |  |
+| 17 | E24 |  |  |  |  |
+| 18 | E39 |  |  |  |  |
+| 19 | E31 |  |  |  |  |
+| 20 | E26 |  |  |  |  |
+| 21 | E28 |  |  |  |  |
+| 22 | E27 |  |  |  |  |
 
-## All core exercises (detail)
+## All core exercises
 
-Time = minutes from a blank file to green tests, AI off. Redo = 48 h later, from blank.
+Time = minutes from a blank file to green tests, AI off (compare with the interview budget). Redo = a few days later, from blank.
 Follow-ups = how many you answered well out loud before opening the answers.
 
 | # | Exercise | Budget | Date | Time | First bug / where stuck | Follow-ups | Redo time |

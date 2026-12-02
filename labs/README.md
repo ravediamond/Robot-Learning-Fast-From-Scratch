@@ -3,18 +3,17 @@
 Every exercise from the old 14-week course that the core bank (E01–E39) does not already cover. Labs whose content
 duplicated a core exercise were folded into it (see the table at the bottom), so nothing here repeats a core exercise.
 
-**This is a library, not a course.** The 20-session path in the top README comes first. Open a lab only when
-(a) a core exercise shows a gap (PyTorch basics: L01–L04), or (b) it matches the interview you face next.
-★★ = your application angle (data / evaluation / deployment): if you have spare sessions, pick 3 of these, not all.
+Labs go deeper in a domain than the core exercises. The knowledge map in the top README says which domain each one
+belongs to. ★★ = your application angle (data / evaluation / deployment): the first labs to do once the core order is done.
 
-## Inside a lab folder: 35 minutes, two steps
+## Inside a lab folder: two steps
 
-1. **Build:** fill the `TODO`s in `wXdY_*.py`. `uv run pytest <lab folder> -k "not review"` until green. AI off. 25 min.
-2. **Review:** `review_*.py` has one planted bug in code that looks right; fix it. `-k review` turns green. 10 min.
+1. **Build:** fill the `TODO`s in `wXdY_*.py`. `uv run pytest <lab folder> -k "not review"` until green. AI off.
+2. **Review:** `review_*.py` has one planted bug in code that looks right; fix it. `-k review` turns green.
 
 Stuck: the lab's `README.md`, then its section in `lessons/`. Optional, only if you have time left that day:
 `predict.md` + `predict_run.py` (guess before running) and `questions.md` (model answers in `answers.md` on the
-`solutions` branch). The old course did all six steps every day and each "1-hour day" became 2 hours: don't.
+`solutions` branch).
 
 Some labs include a script for your Mac and your real data (`download_bowls.py`, `inspect_real.py`, `extract_frames.py`,
 `train_real.py`, `train_char.py`, `length_null_real.py`): optional, they need internet or your SO-101 dataset.
