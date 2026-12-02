@@ -1,4 +1,4 @@
-# Design rounds (35 min each, out loud, recorded)
+# Design rounds: the 3 that matter (35 min each, out loud, recorded)
 
 Reported failure mode: the GDM robotics candidate was rejected on the open-ended teleoperation design; a Gemini
 Robotics candidate prepared generic "YouTube recommendation" designs and got a team-specific robotics question.
@@ -12,7 +12,10 @@ Practise ROBOT designs, not generic ML system design.
 5. Evaluation: how you decide, with what statistics.
 6. Failure modes and what you would build first (week 1).
 
-After each: write the 3 weakest moments; they become next week's practice.
+After each: write the 3 weakest moments and redo it a few days later.
+
+D1 is verbatim from a report (the round that rejected the candidate); D2 and D3 are your data / evaluation / deployment
+angle, where you want the conversation to go.
 
 ---
 
@@ -30,56 +33,24 @@ pole-mounted)?" Follow-up: "if you can only choose one camera, which would it be
 - Video: per-camera resolution/fps vs bandwidth, encoding, time-stamping at capture; record raw-ish data locally,
   stream compressed.
 - Data logging for learning: synchronised timestamps, commanded AND measured states, episode boundaries, task labels,
-  operator id, success flags, metadata; quality gates (E11).
+  operator id, success flags, metadata; quality gates.
 - Safety: workspace limits, deadman switch, e-stop, behaviour on link loss (stop, hold).
 - One camera: wrist camera for manipulation success (fine alignment, occlusion-robust to the arm) — unless the task
   needs navigation/global context, then the pole camera. Say the trade-off; the answer is the reasoning.
 </details>
 
-## D2 · "How to complete a humanoid carry-box demo" (reported: Figure)
-<details><summary>Covers</summary>Decompose (approach, grasp both sides, lift, walk, place); which parts are learned vs
-classical (whole-body control/balance classical, grasp policy learned); data (teleop with a whole-body interface),
-evaluation stages and success definition, failure funnel, safety (dropping the box, falls), what to demo first
-(fixed box pose) and how to widen the distribution.</details>
-
-## D3 · A robot regressed on a task it used to pass (inferred, high value)
+## D2 · A robot regressed on a task it used to pass (inferred, high value)
 <details><summary>Covers</summary>Reproduce and quantify first (paired re-run of old vs new checkpoint on the same
 starts). Bisect across: data (new episodes, stats, filters), model/code (commit diff, config, normaliser stats in the
 checkpoint), runtime (camera exposure/position, latency, firmware), hardware (calibration offsets, worn gripper). Diff
 fingerprints of everything; check one input image at inference vs training. Prevent: a nightly regression suite with
 fixed starts and statistical alerts.</details>
 
-## D4 · Bridge a 200 ms VLA to a 20–50 Hz control loop (inferred)
-<details><summary>Covers</summary>Chunking, async inference with delay-aware switching (E31), RTC or blending at
-boundaries, p99 latency budget, starvation fallback (hold / slow down), edge vs cloud inference trade-off, quantisation
-(int8/fp16 on Orin), measuring jerk and success, safety layer below the policy.</details>
-
-## D5 · Fleet data platform for 100 robots (inferred: Uma data / fleet roles, PI JD)
-<details><summary>Covers</summary>Volume estimate (cameras × fps × resolution × hours: TB/day); edge QC and compression;
-upload policy (bandwidth, prioritise failures/interventions); storage (episode format, LeRobot-style parquet + video
-shards); catalogue (metadata, search by task/robot/outcome); dataset versioning and fingerprints; privacy; curation and
-labelling queue; training data loaders (sharding, decode throughput); access controls.</details>
-
-## D6 · Evaluation program for a generalist policy (inferred: PI "evaluation frameworks")
+## D3 · Evaluation program for a generalist policy (inferred: PI "evaluation frameworks")
 <details><summary>Covers</summary>Task suite tiers (smoke, regression, generalisation); scheduling robot time;
 resets; paired/counterbalanced protocol; statistical stopping rules and minimum detectable difference; regression
 alerts between checkpoints; sim/offline proxies validated by rank correlation with real results; failure taxonomy with
-inter-rater agreement; a results database with manifests (E23, E24).</details>
-
-## D7 · Data curation for pretraining (inferred)
-<details><summary>Covers</summary>Mixing Open X-Embodiment, human video and in-house teleop; per-source quality
-scores; dedup; mixture weights (temperature sampling); how to prove a curation change helped (fixed recipe, ablation,
-paired real eval); cost of mistakes (filtering away the rare recoveries).</details>
-
-## D8 · Reproduce V-JEPA 2-AC / DINO-WM on our arm, decide in two weeks (inferred: Uma / AMI stretch)
-<details><summary>Covers</summary>Decision first: what result would make us invest more? Cheapest baseline (BC policy,
-copy-last for prediction); pre-registered bar; staged plan (load weights / reproduce offline numbers → probes → action
-sensitivity → planning in sim or on a toy task → real arm); one factor per ablation; budget in GPU-hours and robot-hours;
-what you report if it fails (a mechanism, not just "didn't work").</details>
-
-## D9 · Safe rollout of a new policy to a fleet (inferred)
-<details><summary>Covers</summary>Fingerprint checks, shadow mode (run, don't act, compare), canary on a few robots with
-rate-based guards, staged rollout, monitors and automatic rollback, e-stop, audit logs, human escalation path.</details>
+inter-rater agreement; a results database with manifests (E10, E11).</details>
 
 ---
 

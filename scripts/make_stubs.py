@@ -1,7 +1,6 @@
 """Turn solution files into exercise files.
 
-Used to build the core exercises (`bank/`) on `master` from the `solutions` branch. Labs and LeetCode are stored
-as exercises on `master` and as solutions on `solutions` directly (they come with their own stubs).
+Used to build the exercises (`bank/`) on `master` from the `solutions` branch.
 
     python scripts/make_stubs.py bank
 

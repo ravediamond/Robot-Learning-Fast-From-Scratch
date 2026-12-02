@@ -1,27 +1,11 @@
 [project]
 name = "robot-learning-fast-from-scratch"
-version = "0.2.0"
-description = "Exercise bank for robot-learning research-engineer interviews: core exercises, labs, LeetCode, quizzes, design"
+version = "0.3.0"
+description = "The 20% of preparation for robot-learning research-engineer interviews"
 requires-python = ">=3.11"
-dependencies = [
-    "torch>=2.4",
-    "numpy>=1.26",
-    "scipy>=1.11",
-    "pytest>=8",
-    "matplotlib>=3.8",
-    "pandas>=2.0",
-    "pyarrow>=14",
-    "transformers>=4.40",   # L08: check your GPT-2 against Hugging Face
-    "mujoco>=3.1",          # L43: simulation
-    "onnx>=1.16",           # L34: export
-    "onnxruntime>=1.18",    # L34: runtime parity
-]
+dependencies = ["torch>=2.4", "numpy>=1.26", "scipy>=1.11", "pytest>=8"]
 
-[project.optional-dependencies]
-video = ["av>=12"]          # L15: decode your SO-101 videos (uv sync --extra video)
-
-# On Linux, install the CPU build of torch (~200 MB) instead of the default CUDA build (~2 GB).
-# macOS wheels from PyPI are already CPU/MPS builds, so nothing changes there.
+# On Linux, install the CPU build of torch instead of the default CUDA build.
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
@@ -31,5 +15,5 @@ explicit = true
 torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
 
 [tool.pytest.ini_options]
-testpaths = ["bank", "labs", "leetcode"]
+testpaths = ["bank"]
 addopts = "-q"
