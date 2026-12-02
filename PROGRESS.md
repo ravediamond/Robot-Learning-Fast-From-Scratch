@@ -19,6 +19,7 @@ Mark ✅ solved alone · 🟡 needed a hint · ❌ looked at the solution. Redo 
 | E13 | JEPA step, EMA target | 30 |  |  |  |  |
 | E14 | SIGReg + effective rank | 35 |  |  |  |  |
 | E15 | CEM planning | 25 |  |  |  |  |
+| E16 | GAE + PPO clip | 20 |  |  |  |  |
 
 ## Cheat sheet
 
