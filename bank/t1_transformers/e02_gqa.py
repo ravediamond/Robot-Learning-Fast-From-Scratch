@@ -25,9 +25,21 @@ class GroupedQueryAttention(nn.Module):
 
     def forward(self, x, causal: bool = True):
         """x: (B, T, D) -> (B, T, D)."""
-        raise NotImplementedError("TODO")
+        # >>> SOLUTION
+        B, T, _ = x.shape
+        q = self.q_proj(x).view(B, T, self.n_heads, self.head_dim).transpose(1, 2)  # (B, H, T, hd)
+        k = self.k_proj(x).view(B, T, self.n_kv_heads, self.head_dim).transpose(1, 2)  # (B, Hkv, T, hd)
+        v = self.v_proj(x).view(B, T, self.n_kv_heads, self.head_dim).transpose(1, 2)
+        rep = self.n_heads // self.n_kv_heads
+        k = k.repeat_interleave(rep, dim=1)  # (B, H, T, hd): head h -> kv head h // rep
+        v = v.repeat_interleave(rep, dim=1)
+        out = F.scaled_dot_product_attention(q, k, v, is_causal=causal)  # (B, H, T, hd)
+        return self.o_proj(out.transpose(1, 2).reshape(B, T, -1))
+        # <<< SOLUTION
 
 
 def kv_cache_bytes(n_layers, n_kv_heads, head_dim, seq_len, batch, bytes_per_value=2) -> int:
     """Memory of the KV cache (keys AND values) for a whole model."""
-    raise NotImplementedError("TODO")
+    # >>> SOLUTION
+    return 2 * n_layers * n_kv_heads * head_dim * seq_len * batch * bytes_per_value
+    # <<< SOLUTION

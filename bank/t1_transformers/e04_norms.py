@@ -17,7 +17,11 @@ class LayerNorm(nn.Module):
         self.bias = nn.Parameter(torch.zeros(d))
 
     def forward(self, x):
-        raise NotImplementedError("TODO")
+        # >>> SOLUTION
+        mean = x.mean(-1, keepdim=True)
+        var = x.var(-1, keepdim=True, unbiased=False)
+        return (x - mean) / torch.sqrt(var + self.eps) * self.weight + self.bias
+        # <<< SOLUTION
 
 
 class RMSNorm(nn.Module):
@@ -29,4 +33,6 @@ class RMSNorm(nn.Module):
         self.weight = nn.Parameter(torch.ones(d))
 
     def forward(self, x):
-        raise NotImplementedError("TODO")
+        # >>> SOLUTION
+        return x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + self.eps) * self.weight
+        # <<< SOLUTION

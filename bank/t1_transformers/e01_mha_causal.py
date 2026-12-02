@@ -15,7 +15,9 @@ from torch import nn
 
 def causal_mask(T: int, device=None) -> torch.Tensor:
     """(T, T) bool, True on and below the diagonal (query i may see keys 0..i)."""
-    raise NotImplementedError("TODO")
+    # >>> SOLUTION
+    return torch.ones(T, T, dtype=torch.bool, device=device).tril()
+    # <<< SOLUTION
 
 
 def scaled_dot_product(q, k, v, mask=None):
@@ -24,7 +26,14 @@ def scaled_dot_product(q, k, v, mask=None):
     Returns (out (B, H, Tq, Dh), attn (B, H, Tq, Tk)).
     A query row whose keys are ALL masked must give zeros (out and attn), never NaN.
     """
-    raise NotImplementedError("TODO")
+    # >>> SOLUTION
+    scores = q @ k.transpose(-2, -1) / math.sqrt(q.shape[-1])  # (B, H, Tq, Tk)
+    if mask is not None:
+        scores = scores.masked_fill(~mask, float("-inf"))
+    attn = torch.softmax(scores, dim=-1)
+    attn = torch.nan_to_num(attn, nan=0.0)  # fully masked rows: softmax of all -inf = NaN
+    return attn @ v, attn
+    # <<< SOLUTION
 
 
 class MultiHeadSelfAttention(nn.Module):
@@ -42,4 +51,18 @@ class MultiHeadSelfAttention(nn.Module):
 
     def forward(self, x, causal: bool = True, key_padding_mask=None):
         """x: (B, T, D). key_padding_mask: (B, T) bool, True = real token. Returns (B, T, D)."""
-        raise NotImplementedError("TODO")
+        # >>> SOLUTION
+        B, T, D = x.shape
+        q, k, v = self.qkv(x).split(D, dim=-1)  # 3 x (B, T, D)
+        # (B, T, D) -> (B, T, H, Dh) -> (B, H, T, Dh): split channels, never time
+        q, k, v = (t.view(B, T, self.n_heads, self.head_dim).transpose(1, 2) for t in (q, k, v))
+        mask = None
+        if causal:
+            mask = causal_mask(T, x.device)[None, None]  # (1, 1, T, T)
+        if key_padding_mask is not None:
+            pad = key_padding_mask[:, None, None, :]  # (B, 1, 1, T)
+            mask = pad if mask is None else mask & pad
+        out, _ = scaled_dot_product(q, k, v, mask)  # (B, H, T, Dh)
+        out = out.transpose(1, 2).reshape(B, T, D)  # (B, T, D)
+        return self.proj(out)
+        # <<< SOLUTION

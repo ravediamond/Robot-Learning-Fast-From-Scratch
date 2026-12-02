@@ -29,8 +29,44 @@ class Report:
 
 
 def _valid(r, n_joints) -> bool:
-    raise NotImplementedError("TODO")
+    # >>> SOLUTION
+    try:
+        if not isinstance(r["episode"], int) or isinstance(r["episode"], bool):
+            return False
+        nums = [r["t"], *r["state"], *r["action"]]
+        if len(r["state"]) != n_joints or len(r["action"]) != n_joints:
+            return False
+        return all(isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) for x in nums)
+    except (KeyError, TypeError):
+        return False
+    # <<< SOLUTION
 
 
 def validate(records, n_joints: int, fps: float, low: float, high: float) -> Report:
-    raise NotImplementedError("TODO")
+    # >>> SOLUTION
+    rep = Report()
+    by_ep: dict = {}
+    for i, r in enumerate(records):
+        if not _valid(r, n_joints):
+            rep.bad_schema.append(i)
+            continue
+        by_ep.setdefault(r["episode"], []).append(r)
+    for ep, rows in by_ep.items():
+        rows = sorted(rows, key=lambda r: r["t"])  # stable sort: first in input order wins ties
+        kept, dups = [], 0
+        for r in rows:
+            if kept and r["t"] == kept[-1]["t"]:
+                dups += 1
+                continue
+            kept.append(r)
+        gaps = sum(1 for a, b in zip(kept, kept[1:]) if b["t"] - a["t"] > 1.5 / fps)
+        oob = sum(1 for r in kept if any(s < low or s > high for s in r["state"]))
+        n = len(kept)
+        rep.stats[ep] = {"n": n, "duplicates": dups, "gaps": gaps, "out_of_limits": oob}
+        if n < 2 or oob > 0 or gaps > 0.05 * (n - 1):
+            rep.quarantined.append(ep)
+        else:
+            rep.episodes[ep] = kept
+    rep.quarantined.sort()
+    return rep
+    # <<< SOLUTION

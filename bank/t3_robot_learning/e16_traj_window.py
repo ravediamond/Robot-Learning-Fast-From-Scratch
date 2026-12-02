@@ -22,10 +22,30 @@ class EpisodeWindowDataset(Dataset):
         self.obs = torch.as_tensor(obs, dtype=torch.float32)
         self.action = torch.as_tensor(action, dtype=torch.float32)
         self.n_obs, self.chunk = n_obs, chunk
-        raise NotImplementedError("TODO")
+        # >>> SOLUTION
+        # start/end (exclusive) row of the episode each frame belongs to
+        change = np.flatnonzero(np.diff(self.ep)) + 1
+        starts = np.concatenate([[0], change])
+        ends = np.concatenate([change, [len(self.ep)]])
+        lengths = ends - starts
+        self.start = np.repeat(starts, lengths)
+        self.end = np.repeat(ends, lengths)
+        # <<< SOLUTION
 
     def __len__(self) -> int:
         return len(self.ep)
 
     def __getitem__(self, i: int) -> dict:
-        raise NotImplementedError("TODO")
+        # >>> SOLUTION
+        s, e = self.start[i], self.end[i]
+        oi = np.arange(i - self.n_obs + 1, i + 1)
+        ai = np.arange(i, i + self.chunk)
+        obs_pad, act_pad = oi < s, ai >= e
+        oi, ai = np.clip(oi, s, e - 1), np.clip(ai, s, e - 1)
+        return {
+            "obs": self.obs[oi],  # (n_obs, D)
+            "obs_pad": torch.from_numpy(obs_pad),
+            "action": self.action[ai],  # (chunk, A)
+            "action_pad": torch.from_numpy(act_pad),
+        }
+        # <<< SOLUTION

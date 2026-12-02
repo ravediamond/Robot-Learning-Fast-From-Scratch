@@ -10,10 +10,24 @@ import torch
 
 def fm_loss(model, x1, cond, generator=None):
     """x1: (B, chunk, A). t ~ Uniform[0, 1). MSE between predicted and target velocity."""
-    raise NotImplementedError("TODO")
+    # >>> SOLUTION
+    B = x1.shape[0]
+    x0 = torch.randn(x1.shape, generator=generator)
+    t = torch.rand(B, generator=generator)
+    tb = t.view(-1, *([1] * (x1.dim() - 1)))
+    xt = (1 - tb) * x0 + tb * x1
+    return (model(xt, t, cond) - (x1 - x0)).pow(2).mean()
+    # <<< SOLUTION
 
 
 @torch.no_grad()
 def euler_sample(model, cond, shape, steps: int = 10, generator=None):
     """Integrate dx/dt = v from t = 0 (x ~ N(0, I)) to t = 1 with `steps` uniform Euler steps."""
-    raise NotImplementedError("TODO")
+    # >>> SOLUTION
+    x = torch.randn(shape, generator=generator)
+    dt = 1.0 / steps
+    for i in range(steps):
+        t = torch.full((shape[0],), i * dt)
+        x = x + dt * model(x, t, cond)
+    return x
+    # <<< SOLUTION

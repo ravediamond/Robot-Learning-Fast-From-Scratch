@@ -15,13 +15,35 @@ class PID:
         self.reset()
 
     def reset(self):
-        raise NotImplementedError("TODO")
+        # >>> SOLUTION
+        self.integral = 0.0
+        self.prev_meas = None
+        # <<< SOLUTION
 
     def step(self, setpoint: float, meas: float) -> float:
-        raise NotImplementedError("TODO")
+        # >>> SOLUTION
+        e = setpoint - meas
+        d = 0.0 if self.prev_meas is None else -(meas - self.prev_meas) / self.dt
+        self.prev_meas = meas
+        trial_i = self.integral + e * self.dt
+        u = self.kp * e + self.ki * trial_i + self.kd * d
+        u_sat = min(max(u, self.u_min), self.u_max)
+        saturating = (u > self.u_max and e > 0) or (u < self.u_min and e < 0)
+        if not saturating:
+            self.integral = trial_i
+        return u_sat
+        # <<< SOLUTION
 
 
 def simulate_first_order(pid: PID, setpoint: float, tau: float, steps: int, delay: int = 0, y0: float = 0.0):
     """Plant: y' = (u_delayed - y) / tau, Euler with pid.dt. u_delayed = the command from `delay` steps ago
     (0 before any command exists). Returns the list of y after each step."""
-    raise NotImplementedError("TODO")
+    # >>> SOLUTION
+    y, ys, history = y0, [], []
+    for _ in range(steps):
+        history.append(pid.step(setpoint, y))
+        u = history[-1 - delay] if len(history) > delay else 0.0
+        y = y + pid.dt * (u - y) / tau
+        ys.append(y)
+    return ys
+    # <<< SOLUTION

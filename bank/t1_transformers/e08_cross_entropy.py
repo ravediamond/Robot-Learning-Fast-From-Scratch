@@ -8,11 +8,25 @@ import torch
 
 
 def log_softmax(x, dim: int = -1):
-    raise NotImplementedError("TODO")
+    # >>> SOLUTION
+    m = x.max(dim, keepdim=True).values
+    shifted = x - m
+    return shifted - shifted.exp().sum(dim, keepdim=True).log()
+    # <<< SOLUTION
 
 
 def cross_entropy(logits, targets, ignore_index: int = -100, label_smoothing: float = 0.0):
     """logits: (N, C) or (B, T, C); targets: (N,) or (B, T) long.
     Smoothed target distribution: (1 - eps) on the true class + eps / C on every class.
     Mean over non-ignored positions."""
-    raise NotImplementedError("TODO")
+    # >>> SOLUTION
+    C = logits.shape[-1]
+    logp = log_softmax(logits.reshape(-1, C), -1)  # (N, C)
+    t = targets.reshape(-1)
+    keep = t != ignore_index
+    logp, t = logp[keep], t[keep]
+    nll = -logp.gather(1, t[:, None]).squeeze(1)  # (n,)
+    smooth = -logp.mean(-1)  # cross-entropy against the uniform distribution
+    loss = (1 - label_smoothing) * nll + label_smoothing * smooth
+    return loss.mean()
+    # <<< SOLUTION

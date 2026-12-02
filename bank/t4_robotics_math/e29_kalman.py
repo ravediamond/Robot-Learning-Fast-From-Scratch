@@ -16,8 +16,21 @@ class KalmanCV:
         self.P = np.eye(2) * P0
 
     def predict(self, dt: float) -> None:
-        raise NotImplementedError("TODO")
+        # >>> SOLUTION
+        F = np.array([[1.0, dt], [0.0, 1.0]])
+        Q = self.accel_std**2 * np.array([[dt**4 / 4, dt**3 / 2], [dt**3 / 2, dt**2]])
+        self.x = F @ self.x
+        self.P = F @ self.P @ F.T + Q
+        # <<< SOLUTION
 
     def update(self, z: float) -> None:
         """Joseph form for the covariance update (keeps P symmetric positive definite)."""
-        raise NotImplementedError("TODO")
+        # >>> SOLUTION
+        H = np.array([[1.0, 0.0]])
+        y = z - (H @ self.x)[0]
+        S = (H @ self.P @ H.T)[0, 0] + self.R
+        K = (self.P @ H.T / S)[:, 0]  # (2,)
+        self.x = self.x + K * y
+        I_KH = np.eye(2) - np.outer(K, H[0])
+        self.P = I_KH @ self.P @ I_KH.T + self.R * np.outer(K, K)
+        # <<< SOLUTION

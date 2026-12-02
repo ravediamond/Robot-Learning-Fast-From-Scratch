@@ -17,7 +17,9 @@ class SwiGLU(nn.Module):
         self.w2 = nn.Linear(hidden, d, bias=False)
 
     def forward(self, x):
-        raise NotImplementedError("TODO")
+        # >>> SOLUTION
+        return self.w2(F.silu(self.w1(x)) * self.w3(x))
+        # <<< SOLUTION
 
 
 class MoE(nn.Module):
@@ -38,4 +40,19 @@ class MoE(nn.Module):
 
     def forward(self, x):
         """x: (B, T, D) -> (y (B, T, D), aux scalar)."""
-        raise NotImplementedError("TODO")
+        # >>> SOLUTION
+        B, T, D = x.shape
+        flat = x.reshape(-1, D)  # (N, D)
+        probs = self.router(flat).softmax(-1)  # (N, E)
+        w, idx = probs.topk(self.top_k, dim=-1)  # (N, k)
+        w = w / w.sum(-1, keepdim=True)
+        y = torch.zeros_like(flat)
+        for e, expert in enumerate(self.experts):
+            tok, slot = (idx == e).nonzero(as_tuple=True)  # tokens routed to e, and in which slot
+            if tok.numel():
+                y.index_add_(0, tok, w[tok, slot, None] * expert(flat[tok]))
+        counts = F.one_hot(idx, self.n_experts).sum(dim=(0, 1)).float()  # (E,)
+        f = counts / (flat.shape[0] * self.top_k)
+        aux = self.n_experts * (f * probs.mean(0)).sum()
+        return y.view(B, T, D), aux
+        # <<< SOLUTION

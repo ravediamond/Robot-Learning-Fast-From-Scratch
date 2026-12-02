@@ -55,4 +55,30 @@ class SyncReport:
 
 
 def sync(local: dict, db: MockDB, max_retries: int = 3, backoff=lambda attempt: None) -> SyncReport:
-    raise NotImplementedError("TODO")
+    # >>> SOLUTION
+    report = SyncReport()
+    for eid in sorted(local):
+        version, payload = local[eid]
+        remote = db.get(eid)
+        if remote is not None and remote[0] == version:
+            report.skipped.append(eid)
+            continue
+        if remote is not None and remote[0] > version:
+            report.conflicts.append(eid)
+            continue
+        for attempt in range(max_retries):
+            if attempt:
+                backoff(attempt)
+            try:
+                db.upsert(eid, version, payload)
+                report.uploaded.append(eid)
+                break
+            except TransientError:
+                continue
+            except StaleWrite:
+                report.conflicts.append(eid)
+                break
+        else:
+            report.failed.append(eid)
+    return report
+    # <<< SOLUTION

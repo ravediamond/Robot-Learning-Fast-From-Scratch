@@ -24,19 +24,58 @@ class LRUCache:
         assert capacity > 0
         self.capacity, self.ttl, self.clock = capacity, ttl, clock
         self.evictions = 0
-        raise NotImplementedError("TODO")
+        # >>> SOLUTION
+        self.map: dict = {}
+        self.head, self.tail = _Node(), _Node()  # sentinels: head.next = most recent, tail.prev = least recent
+        self.head.next, self.tail.prev = self.tail, self.head
+        # <<< SOLUTION
 
     def _unlink(self, n):
-        raise NotImplementedError("TODO")
+        # >>> SOLUTION
+        n.prev.next, n.next.prev = n.next, n.prev
+        # <<< SOLUTION
 
     def _push_front(self, n):
-        raise NotImplementedError("TODO")
+        # >>> SOLUTION
+        n.prev, n.next = self.head, self.head.next
+        self.head.next.prev = n
+        self.head.next = n
+        # <<< SOLUTION
 
     def get(self, key, default=None):
-        raise NotImplementedError("TODO")
+        # >>> SOLUTION
+        n = self.map.get(key)
+        if n is None:
+            return default
+        if n.expires is not None and self.clock() >= n.expires:
+            self._unlink(n)
+            del self.map[key]
+            return default
+        self._unlink(n)
+        self._push_front(n)
+        return n.value
+        # <<< SOLUTION
 
     def put(self, key, value) -> None:
-        raise NotImplementedError("TODO")
+        # >>> SOLUTION
+        expires = None if self.ttl is None else self.clock() + self.ttl
+        n = self.map.get(key)
+        if n is not None:
+            n.value, n.expires = value, expires
+            self._unlink(n)
+            self._push_front(n)
+            return
+        n = _Node(key, value, expires)
+        self.map[key] = n
+        self._push_front(n)
+        if len(self.map) > self.capacity:
+            lru = self.tail.prev
+            self._unlink(lru)
+            del self.map[lru.key]
+            self.evictions += 1
+        # <<< SOLUTION
 
     def __len__(self) -> int:
-        raise NotImplementedError("TODO")
+        # >>> SOLUTION
+        return len(self.map)
+        # <<< SOLUTION

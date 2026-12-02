@@ -19,10 +19,28 @@ import torch
 
 
 def sigreg(z, n_dirs: int = 64, t_max: float = 4.0, n_t: int = 33, generator=None):
-    raise NotImplementedError("TODO")
+    # >>> SOLUTION
+    N, D = z.shape
+    dirs = torch.randn(D, n_dirs, generator=generator, dtype=z.dtype)
+    dirs = dirs / dirs.norm(dim=0, keepdim=True)
+    p = z @ dirs  # (N, M)
+    t = torch.linspace(0, t_max, n_t, dtype=z.dtype)  # (n_t,)
+    tp = t[:, None, None] * p[None]  # (n_t, N, M)
+    re = torch.cos(tp).mean(1)  # (n_t, M)
+    im = torch.sin(tp).mean(1)
+    gauss = torch.exp(-t**2 / 2)[:, None]
+    err = (re - gauss) ** 2 + im**2
+    stat = N * 2 * torch.trapezoid(err * gauss, t, dim=0)  # (M,)
+    return stat.mean()
+    # <<< SOLUTION
 
 
 def effective_rank(z) -> float:
     """exp(entropy of the normalised singular values of the CENTERED embeddings). 1 = collapsed to a line,
     D = isotropic."""
-    raise NotImplementedError("TODO")
+    # >>> SOLUTION
+    s = torch.linalg.svdvals(z - z.mean(0))
+    p = s / s.sum()
+    p = p[p > 0]
+    return float(torch.exp(-(p * p.log()).sum()))
+    # <<< SOLUTION
