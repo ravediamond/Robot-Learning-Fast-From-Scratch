@@ -1,5 +1,32 @@
 # Progress
 
+## The path (20 sessions; this is the only required part)
+
+| # | Exercise | Date | Time (min) | Over 75 min? | Quiz misses | Redo 48 h done |
+|---|---|---|---|---|---|---|
+| 1 | E01 |  |  |  |  |  |
+| 2 | E06 |  |  |  |  |  |
+| 3 | E07 + E08 |  |  |  |  |  |
+| 4 | E15 |  |  |  |  |  |
+| 5 | E37 |  |  |  |  |  |
+| 6 | E09 |  |  |  |  |  |
+| 7 | E10 |  |  |  |  |  |
+| 8 | E11 |  |  |  |  |  |
+| 9 | E16 |  |  |  |  |  |
+| 10 | E18 |  |  |  |  |  |
+| 11 | E19 |  |  |  |  |  |
+| 12 | E21 |  |  |  |  |  |
+| 13 | E20 |  |  |  |  |  |
+| 14 | E23 |  |  |  |  |  |
+| 15 | E24 |  |  |  |  |  |
+| 16 | E39 |  |  |  |  |  |
+| 17 | E26 |  |  |  |  |  |
+| 18 | E28 |  |  |  |  |  |
+| 19 | E31 |  |  |  |  |  |
+| 20 | take-home |  |  |  |  |  |
+
+## All core exercises (detail)
+
 Time = minutes from a blank file to green tests, AI off. Redo = 48 h later, from blank.
 Follow-ups = how many you answered well out loud before opening the answers.
 
