@@ -76,7 +76,7 @@ Each docstring gives a "Budget": that is the time the round allows in a real int
 | **World models and self-supervision** | SIGReg, collapse metrics, JEPA with EMA, CEM planning, probes, a mini LeWM | E33–E35 | L44–L46 | `robot-learning` (D) |
 | **Reinforcement learning** | GAE, PPO, SAC, IQL, advantage conditioning, reward models | E36 | L20, L47–L50 | `ml-fundamentals` (G), `robot-learning` (B) |
 | **Debugging** | find silent one-line bugs in training, attention and deployment code | E37–E39 | L51 + every lab's `review_*.py` | — |
-| **Talking** | robot system design, your project deep-dive, pushback | — | `design/`, `takehome/` | `project-deep-dive` |
+| **Talking** | robot system design, your project deep-dive, pushback, an informal chat | — | `design/`, `takehome/`, `prep/` | `project-deep-dive` |
 
 ## Order
 
@@ -128,6 +128,8 @@ a few LeetCode drills, and the take-home once E16–E24 are done.
 - `lessons/` 01–14: the old course's lessons; each file starts with a table "section → exercise or lab".
 - `quiz/`: `ml-fundamentals` (61) · `math-prob-stats` (46) · `robotics-fundamentals` (49) · `llm-and-scaling` (37) ·
   `robot-learning` (50) · `project-deep-dive` (25).
+- `prep/research-engineer-chat-prep.md`: what a research engineer should know and discuss (landscape, data, evaluation,
+  deployment, engineering practice), your Shisso Robotics stories with numbers, likely questions, debates, questions to ask.
 - `design/`, `takehome/`, `PROGRESS.md`, `CLAUDE.md` (tutor mode for Claude Code).
 - `scripts/make_stubs.py`: builds the core exercises on `master` from `solutions` (labs and LeetCode are stored as
   exercises on `master` and as solutions on `solutions` directly).
