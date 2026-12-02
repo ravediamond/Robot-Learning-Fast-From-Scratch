@@ -70,3 +70,97 @@ Follow-ups = how many you answered well out loud before opening the answers.
 | Date | Dataset | Time | Number with interval | What the agent got wrong |
 |---|---|---|---|---|
 |  |  |  |  |  |
+
+## Labs (1 hour each; mark ✅ alone · 🟡 hint · ❌ looked at the solution)
+
+| Lab | Date | Predict misses | Build | Review bug | Questions out loud | Notes |
+|---|---|---|---|---|---|---|
+| L01 Tensors and shapes |  |  |  |  |  |  |
+| L02 Indexing, broadcasting, einsum |  |  |  |  |  |  |
+| L03 Autograd |  |  |  |  |  |  |
+| L04 Nn.Module and the training loop |  |  |  |  |  |  |
+| L05 Training that does not blow up |  |  |  |  |  |  |
+| L06 The transformer block, positions, image patches |  |  |  |  |  |  |
+| L07 GPT-2 from scratch (capstone, part 1) |  |  |  |  |  |  |
+| L08 Load OpenAI's GPT-2 into YOUR model, generate, train on y… |  |  |  |  |  |  |
+| L09 CNN encoders for policies |  |  |  |  |  |  |
+| L10 Box IoU and non-maximum suppression, vectorised |  |  |  |  |  |  |
+| L11 CLIP and SigLIP from scratch |  |  |  |  |  |  |
+| L12 VLM plumbing: visual tokens, projector, attention blocks |  |  |  |  |  |  |
+| L13 A mini VLA from your own parts (capstone) |  |  |  |  |  |  |
+| L14 Your real SO-101 data, by hand |  |  |  |  |  |  |
+| L15 A pixel + state policy, on toy pixels then on your real data |  |  |  |  |  |  |
+| L16 Conditional flow and classifier-free guidance |  |  |  |  |  |  |
+| L17 A flow-matching action head vs an MSE head, closed loop (… |  |  |  |  |  |  |
+| L18 ACT: a conditional VAE over action chunks, plus temporal… |  |  |  |  |  |  |
+| L19 Compounding error and DAgger (capstone, part 2) |  |  |  |  |  |  |
+| L20 Reward models |  |  |  |  |  |  |
+| L21 Failure detection: AUROC, operating points, conformal thr… |  |  |  |  |  |  |
+| L22 A closed-loop evaluator, and why val loss lies (capstone,… |  |  |  |  |  |  |
+| L23 The protocol: schedule, blinding, records |  |  |  |  |  |  |
+| L24 Comparing several policies honestly |  |  |  |  |  |  |
+| L25 Failure taxonomy and where each policy loses |  |  |  |  |  |  |
+| L26 Latency on the target, and what it does to chunked control |  |  |  |  |  |  |
+| L27 Reproducibility and the report + design |  |  |  |  |  |  |
+| L28 Research discussion mock: paper → experiment → verdict |  |  |  |  |  |  |
+| L29 Dataset QA at scale |  |  |  |  |  |  |
+| L30 Curation, splits, and versioning |  |  |  |  |  |  |
+| L31 Mixtures, sampling weights, scaling, ablations |  |  |  |  |  |  |
+| L32 Video and storage at scale |  |  |  |  |  |  |
+| L33 The data flywheel + design |  |  |  |  |  |  |
+| L34 Export with numerical parity |  |  |  |  |  |  |
+| L35 Quantisation you can defend |  |  |  |  |  |  |
+| L36 Real-time chunking |  |  |  |  |  |  |
+| L37 The safety layer between policy and motors |  |  |  |  |  |  |
+| L38 Rolling a new policy out to a fleet + design |  |  |  |  |  |  |
+| L39 Checkpoint forensics: never trust a load you did not count |  |  |  |  |  |  |
+| L40 Distributed data parallel and checkpoint/resume, by hand… |  |  |  |  |  |  |
+| L41 Forward and inverse kinematics for an SO-101-like arm |  |  |  |  |  |  |
+| L42 Cameras, projection, and hand-eye calibration |  |  |  |  |  |  |
+| L43 MuJoCo basics on an SO-101-like arm |  |  |  |  |  |  |
+| L44 Is my latent any good? Probes and baselines |  |  |  |  |  |  |
+| L45 A JEPA world model from pixels: mini LeWM (capstone, part 1) |  |  |  |  |  |  |
+| L46 Planning with your world model, and surprise (capstone, p… |  |  |  |  |  |  |
+| L47 PPO |  |  |  |  |  |  |
+| L48 SAC, the off-policy workhorse |  |  |  |  |  |  |
+| L49 Offline RL with IQL |  |  |  |  |  |  |
+| L50 RECAP-style advantage conditioning |  |  |  |  |  |  |
+| L51 "This training script is broken. Fix it." (45 minutes) |  |  |  |  |  |  |
+
+## LeetCode (time, solved alone?, pattern in one line)
+
+| Drill | Time | Result | Pattern |
+|---|---|---|---|
+| p01_two_sum |  |  |  |
+| p02_valid_brackets |  |  |  |
+| p03_sliding_max |  |  |  |
+| p04_merge_intervals |  |  |  |
+| p05_first_bad |  |  |  |
+| p06_pair_sum_sorted |  |  |  |
+| p07_dedupe_sorted |  |  |  |
+| p08_longest_under_budget |  |  |  |
+| p09_three_sum_zero |  |  |  |
+| p10_k_closest |  |  |  |
+| p11_merge_k_sorted |  |  |  |
+| p12_running_median |  |  |  |
+| p13_top_k_frequent |  |  |  |
+| p14_count_islands |  |  |  |
+| p15_grid_shortest_path |  |  |  |
+| p16_flood_fill |  |  |  |
+| p17_spread_time |  |  |  |
+| p18_union_find |  |  |  |
+| p19_topo_order |  |  |  |
+| p20_dijkstra |  |  |  |
+| p21_cycle_directed |  |  |  |
+| p22_climb |  |  |  |
+| p23_coin_change |  |  |  |
+| p24_lis |  |  |  |
+| p25_edit_distance |  |  |  |
+| p26_min_rooms |  |  |  |
+| p27_non_overlapping |  |  |  |
+| p28_lcs |  |  |  |
+| p29_knapsack |  |  |  |
+| p30_lru |  |  |  |
+| p31_trie |  |  |  |
+| p32_ring_buffer |  |  |  |
+| p33_rotate_matrix |  |  |  |
