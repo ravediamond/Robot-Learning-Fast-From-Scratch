@@ -254,6 +254,38 @@ Real-robot evaluation is slow, noisy and small-sample, so most robot-learning cl
 
 **Judges and reward models:** learned success detectors, progress estimators, and VLM judges. Always measure precision and recall against human labels before training on them or reporting them. Your own results show why (see the Shisso section): a zero-shot VLM judge caught 0 of 8 failures; a deterministic top-camera check had zero false positives; episode length alone scored an AUROC of 0.938 on a public benchmark, beating most clever signals.
 
+**Baselines: the cheapest explanation of your number.** A result counts only as much as it beats the cheapest explanation, run under the same conditions. Three kinds to name:
+
+| Kind | The question it answers | Example from your runs |
+| --- | --- | --- |
+| **Dumb baseline** | Did the model learn anything? | LeWM prediction error 0.31 vs 0.89 for copy-last (predict that nothing moves). In G1b, an action-only baseline that ignores the images (top-1 0.68–0.90) beat the world model (0.60): the ranking was not using vision. |
+| **Budget-matched baseline** | Is it learning, or just more tries? | A task solved 30% of the time per attempt is solved at least once in 3 attempts 1 − 0.7³ ≈ 66% of the time. An agent going 30% → 66% after 3 hours of practice has learned nothing unless it beats best-of-3 (three 1-hour runs from scratch, best kept). |
+| **Same-conditions baseline** | Is A really better than B? | ACT 9/10 vs 7/10: Wilson 95% intervals about \[0.60, 0.98\] and \[0.40, 0.89\], so no winner. Same start positions, same day, same judge, then McNemar on the starts where they disagree (E11). |
+
+Add one baseline that targets your specific claim: if the claim is "the model uses the action", the baseline is the same model fed a simpler action (an ablation of the input).
+
+**Worked example: your hierarchical world model at five horizons.** The paper (HWM, Zhang et al., CoRL 2026) claims that beyond about 1 s, one high-level jump predicts the future latent better than rolling the low-level model out step by step. You tested it on the SO-101 bowls data with bars set before training.
+
+Prediction error (mean |ẑ − z| over 192 latent dims, lower is better), 700 validation anchors:
+
+| Horizon | 0.73 s | 1.0 s | 1.27 s | 1.5 s | 2.0 s |
+| --- | --- | --- | --- | --- | --- |
+| Low level (rollout) | 0.382 | 0.438 | 0.481 | 0.511 | 0.563 |
+| High level (learned macro-action) | 0.769 | 0.766 | 0.761 | 0.764 | 0.759 |
+| High level (net displacement) | 0.790 | 0.793 | 0.789 | 0.793 | 0.799 |
+| Predict the train mean (baseline) | 0.81 | 0.81 | 0.81 | 0.81 | 0.81 |
+
+What each baseline told you:
+
+1. **Low level vs high level (the paper's own comparison):** no crossover at any horizon, so both pre-registered bars failed.
+2. **Predict the train mean (dumb baseline, added after the run and labelled post-hoc):** the learned high level beats "always predict the average latent" by only 0.04–0.05, and its error is flat across horizons. It learned roughly the average, not the dynamics. Its training loss (0.15 against 0.76 on validation) alone would have hidden this.
+3. **Copy-last (dumb baseline):** the high level wins only from 1.27 s on, because copy-last gets worse with time, not because the high level gets better.
+4. **Net displacement instead of the learned action encoding (input ablation):** cosine 0.608 vs 0.551, about 6 standard errors. The one finding that survives: the action sequence, not only its endpoint, carries information.
+
+**How to tell it in the chat:** "The paper's claim failed my bars. A predict-the-mean baseline showed why: the high level had learned the average. I wrote 'not proven' rather than 'refuted' because I had 0.6 hours of one task against the paper's \~130 hours, and I said which experiment would separate the two readings: more data, or the high level on a pretrained multi-task latent."
+
+**The pushback to expect:** "You changed a fail into 'not proven' after seeing the result." Concede it: the data-scale confound should have been written into the protocol as a conditional verdict before the run. The bars did not move; only the verdict word did.
+
 **One sentence to remember:** "Before I trust a number I ask what the cheapest baseline gets, how many trials it rests on, and whether the measurement itself was checked."
 
 ## Deployment on the robot
