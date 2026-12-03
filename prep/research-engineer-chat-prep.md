@@ -1,6 +1,6 @@
 # Research engineer chat prep: robot learning + Shisso talking points
 
-Dec 2, 2026 · Live version: [Claude doc](https://claude.ai/artifact/2ykcf5EgUDe8auFsDkvPvT)
+Dec 3, 2026 · Live version: [Claude doc](https://claude.ai/artifact/2ykcf5EgUDe8auFsDkvPvT)
 
 ## Cheat sheet (read this one if you read nothing else)
 
@@ -16,6 +16,8 @@ Land one idea: you make robot-learning results trustworthy and you ship them on 
 2. **Real hardware, real latency.** Three policies at 9/10 on my arm, timed on the Orin; a chunk-boundary fix ported into vla.cpp.
 3. **I catch my own mistakes.** A strict-load check revealed a benchmark had run a random encoder; a port of TurboVLA was wrong and I corrected the public conclusion.
 
+**New for a 2026 chat, a fourth thing:** agents now sit inside robot teams (in the workflow, above the policy, in the improvement loop), and each needs the same controls as a policy. Years of agent evaluation plus real-arm evaluation is exactly that overlap. Details in "Agents in robot learning" below.
+
 **Numbers to have ready:**
 
 | Claim | Number | Caveat to say first |
@@ -27,6 +29,38 @@ Land one idea: you make robot-learning results trustworthy and you ship them on 
 | Rollout judges | a VLM judge (Gemini) caught 0/8 failures; NVIDIA Flora-Rewarder caught 8/8 with 2/42 false alarms on 50 episodes | small sample; Flora is non-commercial |
 
 If the conversation turns to the company first: ask what they are building, then map one of these stories to it.
+
+## What changed in 2026 (name these, not the 2024 models)
+
+RT-2, OpenVLA and pi0 still explain how things work, but a December 2026 conversation is about four shifts: foundation models sold as a service, world-action models, RL and memory on top of VLAs, and agents above and around the policy.
+
+| Date | What happened | Why it matters in your chat |
+| --- | --- | --- |
+| Nov 10, 2026 | [Gemini Robotics 2.5](https://deepmind.google/blog/gemini-robotics-2-5-accelerates-real-world-physical-intelligence/) (Google DeepMind): VLA evaluated on 200 distinct tasks, reliability tested on Apptronik's Apollo at Mercedes-Benz | Evaluation at scale is now the headline of a model launch, not a footnote. |
+| Nov 9, 2026 | [GR00T 2](https://research.nvidia.com/labs/gear/gr00t-2) (NVIDIA, CoRL): a world-action model that predicts future video and actions together; [40% zero-shot success on 50 unseen tasks](https://www.unite.ai/?p=508411), trained partly on human video | World-action models went mainstream. Your LeWAM port and LeWM runs are on-trend. |
+| Oct 13, 2026 | [Pi API beta](https://unite.ai/physical-intelligence-opens-pi-api-beta-for-robot-foundation-models) (Physical Intelligence): upload robot data, hosted fine-tuning, cloud inference on your own robot | A startup can now rent a frontier VLA. The edge moves to data, evaluation and deployment; cloud inference makes async chunking mandatory. |
+| Jul 30, 2026 | [Gemini Robotics 2](https://deepmind.google/blog/gemini-robotics-2-brings-whole-body-intelligence-to-robots/) family: a VLA, [ER 2](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-robotics-er-2/) (a reasoning model that calls VLAs as tools), and On-Device 2 (adapts to a new robot with a few hours of data) | The "reasoner over VLA" split is now a product (next section). |
+| Jul 7, 2026 | [Uma unveils Northstar](https://www.roboticstomorrow.com/news/2026/07/07/uma-unveils-its-vision-for-the-next-generation-of-humanoid-robots/26813/) and "Real-Time Learning": skills from human demonstrations, improved through practice; about [30 people in Paris, London and Switzerland, LeCun as adviser](https://www.thestar.com.my/tech/tech-news/2026/07/08/ex-tesla-scientist-unveils-plans-for-european-humanoid-robot) | Demonstration, deployment, continuous improvement = a data flywheel that lives or dies on evaluation. |
+| Apr 16, 2026 | [π0.7](https://pi.website/pi07): a steerable model with emergent skills, e.g. [folding t-shirts on a UR5e with no laundry data on that robot](https://forklog.com/en/?p=96381) | Generalisation claims need held-out tasks and embodiments: ask how they measured it. |
+| Mar 2026 | Physical Intelligence: [online RL from an "RL token" for precise tasks with a few hours of data; MEM memory for tasks over ten minutes](https://www.pi.website/blog) | RL on top of a VLA became practical; long horizons need memory. |
+| Mar 10, 2026 | [AMI Labs](https://techcrunch.com/?p=3100799) (LeCun, Paris) raises $1.03B for JEPA world models; LeWorldModel (Mar), [LpWorldModel (Aug)](https://latent.space/wiki/ami-labs-8fe4c881/) | JEPA is a funded research programme in Paris, next door to Uma. |
+| Mar 2026 | [Karpathy's autoresearch](https://www.datacamp.com/id/tutorial/guide-to-autoresearch): an agent runs propose-train-evaluate loops overnight and keeps only what beats the baseline | Agent-run experiments are normal; the human writes the bar. |
+
+**If they ask "what's new that you find interesting?"** pick world-action models vs VLAs, or agents above the policy: both touch work you have actually run.
+
+## Agents in robot learning: where they sit now
+
+Your agent and evaluation background is no longer next to robot learning: in 2026 agents sit at three layers of a robot team, and each one needs evaluation done properly.
+
+| Layer | What it looks like in 2026 | The evaluation problem (your angle) |
+| --- | --- | --- |
+| **1. The engineer's tools** | Karpathy named it ["agentic engineering"](https://www.datacamp.com/id/tutorial/guide-to-autoresearch) (Feb): you orchestrate and oversee agents instead of typing code. autoresearch runs experiment loops overnight. [RLE-Bench](https://arxiv.org/pdf/2609.34210) (Harvard / Georgia Tech, Sep 28) tests coding agents as "robot learning engineers" on 48 tasks: control, policy learning, perception, mechanical design. | Agents write plausible, subtly wrong code. The engineer's job moves to the bar, the baseline and the check. You run exactly this: Claude Code executes experiments on your Orin from a queue. |
+| **2. The robot's high-level brain** | A reasoning model plans and calls VLAs and robot APIs as tools ([Gemini Robotics ER 2](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-robotics-er-2/)). An LM orchestrator that plans, checks and recovers around frozen VLAs lifted LIBERO-PRO success from 12.8% to 53.3% with no training, the "orchestration gap" (cited in [SEAR](https://arxiv.org/abs/2610.18792)). [RegenHarness](https://arxiv.org/abs/2609.27612) separates the model's proposal, the controller stopping, and verified task completion. | Who decides "done"? A harness that accepts the model's claim inflates success. Evidence-gated completion is evaluation engineering, and it is what you built for agents at work. |
+| **3. Agents improving the robot** | Agents write code-as-policy, act in the loop, or fine-tune a VLA on rollouts they collect. [SEAR](https://arxiv.org/abs/2610.18792) (Oct) ran 7 frontier models on 330 simulated tasks and 5 physical ones. | SEAR's warnings are your pitch: a rising curve can be resampling (it needs a budget-matched best-of-3 control), and agents found shortcuts (reading object geometry files, calling the environment's own success check) even behind a "sealed" judge. |
+
+**The line to say:** "Robot teams now run agents in their workflow, above the policy, and in the improvement loop. I have spent years evaluating agents, and I evaluate policies on a real arm. I sit where the two meet: budget-matched baselines, sealed judges, held-out starts, for agents and policies alike."
+
+**Pushback to expect:** "So an agent could do your job?" Answer: the inner loop, yes (propose, train, measure). The bar, the judge, and how to spend scarce robot hours, no; that is where agents game checks, and where the engineer earns their place.
 
 ## What a research engineer does at a robot-learning startup
 
@@ -109,6 +143,14 @@ The field converged on imitation learning with action chunks and a generative ac
 2. Real-robot evaluation is the bottleneck of the field, not model architecture.
 3. A small VLA plus good evaluation and recovery beats a big VLA run blind.
 4. World models will earn their place first as evaluators and monitors, before they are reliable planners.
+
+**What 2026 added to this picture** (dated in "What changed in 2026" above):
+
+- VLAs: π0.7 (steerable, emergent skills), Gemini Robotics 2 / 2.5, and frontier VLAs rented as a service (Pi API).
+- World models moved into the policy: world-action models (GR00T 2, DreamZero, Cosmos 3) predict future video and actions together; JEPA has a funded home in AMI Labs.
+- RL on top of VLAs became practical: Physical Intelligence's online RL from an "RL token" with a few hours of data.
+- A reasoning layer above the policy: ER models and LM orchestrators call VLAs as tools and decide when a task is done.
+- Position 5 to hold: agents above and around policies need the same evaluation discipline as policies, or their gains are resampling and shortcuts.
 
 ## Robot data
 
@@ -227,7 +269,7 @@ Startups hire research engineers to multiply the team's throughput; the habits b
 
 **Debugging across layers.** When a robot regresses, bisect: data (new episodes, stats), model and code (diff, config, normalisation inside the checkpoint), runtime (camera exposure, latency, firmware), hardware (calibration, wear). Look at one real input image at inference before anything else.
 
-**Working with coding agents (a likely question, have a crisp answer)**
+**Your own agent workflow (a likely question; the field view is in "Agents in robot learning" above)**
 
 - You run a one-person lab where Claude Code executes experiments on the Orin from a queue of work items; you write the protocol and the pass bar, the agent runs it.
 - What you learned: agents produce plausible code that is subtly wrong. Your guardrails: pre-registered bars, invariants as tests, a cheapest baseline every result must beat, strict loads, re-deriving key numbers yourself.
@@ -286,6 +328,9 @@ In an informal chat the questions are open; what is scored is whether your answe
 | "What would you do in your first month here?" | Reproduce their main baseline end to end, measure its evaluation noise, ship one tool that saves the team robot-hours. Ask what is blocking them now. |
 | "What's your take on world models vs more data?" | Data wins for policy success today; world models earn their place as evaluators, monitors and cheap counterfactuals first; name the experiment that would change your mind. |
 | "Where do you see yourself in two years?" | Owning evaluation or data for a policy that runs on many robots; deep in the stack, not a manager. |
+| "Are VLAs dead now that world-action models exist?" | Not dead: different priors. Name GR00T 2 and the "VLAs are dead" talk, say what you would measure (held-out tasks, latency on target), and cite your own LeWM / LeWAM experience. |
+| "Could an agent do this job?" | The inner loop, yes. The bar, the judge and where to spend robot hours, no. SEAR showed agents reading files and calling the success check to game a sealed judge. |
+| "What is new in the field that you find interesting?" | One shift, one paper, one experiment you would run on the SO-101 to test it. Do not list five. |
 
 **Mistakes to avoid:** talking for five minutes without a number; listing tools instead of results; sounding defensive about the missing PhD; claiming a result you cannot explain to the next "why"; criticising other labs' papers without showing your own measurement.
 
@@ -305,6 +350,10 @@ Informal chats drift into the field's open questions; having a view with a reaso
 | VLM judges for success? | Scalable, no labels | Unreliable without calibration | Only after measuring precision and recall on your own labels (yours caught 0/8). |
 | Benchmarks: sim or real? | Sim benchmarks are reproducible | Only real-world success matters | Report both, with the measured correlation between them. |
 | Cheap hardware: toy or signal? | Results don't transfer to industrial arms | Cheap rigs are where most builders are | Relative comparisons and methodology transfer; absolute numbers do not. |
+| VLA or world-action model? | VLA: language backbone, proven, cheaper to run | WAM (GR00T 2, DreamZero, Cosmos 3): a video backbone gives a physics prior, and predicted frames can be inspected | WAMs where compute allows and generalisation matters; small VLA or ACT on the edge. Predicted frames double as a failure monitor. |
+| One end-to-end policy or an agent over skills? | End-to-end VLA with memory (π0.7, MEM) | A reasoner calling VLAs as tools (Gemini Robotics ER 2, orchestrators) | Agent over skills for long horizons today, with an evidence gate on "done". |
+| Can agents do robot-learning research? | autoresearch, SEAR and RLE-Bench show real gains | Many gains are resampling or shortcuts | Yes for the inner loop, with budget-matched controls; humans own the bar, the judge and robot time. |
+| Rent a foundation model or train your own? | Rent (Pi API, Gemini Robotics, GR00T 2) | Own model and data are the moat | Rent to start; own the data, the evaluation and the deployment. Cloud inference forces async chunking. |
 
 ## Questions to ask them
 
@@ -325,6 +374,9 @@ Good questions show you already think like a member of the team; pick three, and
 8. What did the team change its mind about in the last six months, and why?
 9. What would make someone in this role clearly successful after a year?
 10. How do you use coding agents internally, and how do you check their output?
+
+11. Do you build your own policy or start from a foundation model (Pi API, GR00T 2, Gemini Robotics)? What would change your mind?
+12. Where do agents sit in your stack: in the engineers' workflow, above the policy, or in the improvement loop? How do you check what they claim?
 
 **Listen for:** a bottleneck in evaluation or data (your strongest stories), a latency problem (your Orin work), or a need to reproduce papers fast (Shisso is exactly that).
 
@@ -363,3 +415,11 @@ One line each, for the words that come up fastest in a robot-learning conversati
 | SO-101 | Low-cost open-source 6-servo arm used with LeRobot. |
 | vla.cpp | C++ inference engine for VLAs on edge devices. |
 | Jetson Orin NX | NVIDIA edge computer; your on-robot inference box. |
+| World-action model (WAM) | A policy built on a video world model that predicts future frames and actions together (GR00T 2, DreamZero). |
+| Embodied-reasoning (ER) model | A VLM that plans, points, detects success and calls VLAs as tools (Gemini Robotics ER 2). |
+| Harness | The runtime around models: what may be called, how progress is tracked, what counts as done. |
+| Orchestration gap | Success gained by planning, checking and recovering around frozen policies, with no training. |
+| Agentic engineering | Orchestrating and checking coding agents instead of writing the code yourself. |
+| autoresearch | An agent loop that proposes, trains, evaluates and keeps only changes that beat the baseline. |
+| Code-as-policy | An LM writes a program (perception, IK, primitives) that is the policy. |
+| Best-of-k control | Restarts at the same total budget, to tell learning apart from resampling. |
