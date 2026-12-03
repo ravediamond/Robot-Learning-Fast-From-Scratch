@@ -32,7 +32,7 @@ If the conversation turns to the company first: ask what they are building, then
 
 ## What changed in 2026 (name these, not the 2024 models)
 
-RT-2, OpenVLA and pi0 still explain how things work, but a December 2026 conversation is about four shifts: foundation models sold as a service, world-action models, RL and memory on top of VLAs, and agents above and around the policy.
+RT-2, OpenVLA and pi0 still explain how things work, but a December 2026 conversation is about six shifts: foundation models sold as a service, world-action models, training on human data instead of teleoperation, learning a task from one demonstration, RL and memory on top of VLAs, and agents above and around the policy.
 
 | Date | What happened | Why it matters in your chat |
 | --- | --- | --- |
@@ -47,6 +47,35 @@ RT-2, OpenVLA and pi0 still explain how things work, but a December 2026 convers
 | Mar 2026 | [Karpathy's autoresearch](https://www.datacamp.com/id/tutorial/guide-to-autoresearch): an agent runs propose-train-evaluate loops overnight and keeps only what beats the baseline | Agent-run experiments are normal; the human writes the bar. |
 
 **If they ask "what's new that you find interesting?"** pick world-action models vs VLAs, or agents above the policy: both touch work you have actually run.
+
+## Who's who in December 2026 (know the bet, the latest number, your angle)
+
+Name the company, its bet and one recent number before you give an opinion; it shows you follow the field, not just papers. Paris first, since that is your market.
+
+| Company | Their bet | Latest (2026) | Your angle |
+| --- | --- | --- | --- |
+| **Uma** (Paris) | Industrial humanoid (Northstar) that learns skills from demonstrations and improves through practice | Design and ["Real-Time Learning"](https://www.roboticstomorrow.com/news/2026/07/07/uma-unveils-its-vision-for-the-next-generation-of-humanoid-robots/26813/) unveiled Jul 7; pilots in logistics and manufacturing | Demonstration then practice = a flywheel. Ask how they measure that practice actually improves the policy. |
+| **Genesis AI** (Paris / Bay Area) | Full stack: model, human-centric data, simulation, dexterous hands | [GENE-26.5 model](https://techcrunch.com/2026/05/06/khosla-backed-robotics-startup-genesis-ai-has-gone-full-stack-demo-shows/) (May 6), [Eno wheeled robot](https://www.roboticstomorrow.com/news/2026/06/16/introducing-eno-genesis-ais-first-general-purpose-robot-is-challenging-traditional-humanoid-design/26720/) (Jun 16), about 60 people; co-founded by an ex-Mistral researcher | Their CEO said evaluation is the real bottleneck for model iteration speed. That is your pitch, in their words. |
+| **Mistral robotics** (Paris / London) | VLM and VLA models for navigation and mobile manipulation, with industrial partners | [Robostral Navigate](https://www.thestar.com.my/tech/tech-news/2026/07/08/mistral-launches-first-robotics-model-in-physical-ai-push) (Jul 8): one RGB camera, online RL; its robotics chief was [reported raising €200M for a new startup](https://sifted.eu/articles/exclusive-mistral-robotics-chief-seeks-e200m-for-new-startup/) (Sep) | Their [RE posting](https://www.indexventures.com/startup-jobs/mistral/research-engineer-robotics-1/) asks for deploying models on real robots and building data pipelines: your Orin and data stories. |
+| **AMI Labs** (Paris) | JEPA world models, not LLMs | $1.03B seed (Mar); LeWorldModel, LpWorldModel | Your LeWM runs and SIGReg (E14). |
+| **Hugging Face LeRobot** (Paris) | Open stack, cheap arms, SmolVLA | Your home turf | You review and merge there; use it as proof, not as a topic. |
+| **Skild AI** (Pittsburgh) | One "omni-bodied" brain for any robot, pretrained on human video and simulation | [$1.4B at $14B](https://siliconangle.com/2026/01/14/robot-software-startup-skild-ai-raises-1-4b-round-backed-nvidia-jeff-bezos/) (Jan); [S1](https://dealroom.co/news/146914-skild-ai-introduces-s1-a-foundation-model-that-learns-tasks-from-one-exa/) learns tasks up to 10 minutes from one example (Aug); [over $100M ARR](https://aimagazine.com/news/skild-ai-omni-bodied-robot-brain-passes-us-100m-arr) (Sep) | Cross-embodiment claims: ask how they evaluate a new body before deploying it. |
+| **Dyna Robotics** (Bay Area) | Robots as a service in hotels, laundries, restaurants; a reward model labels successes and failures | [DYNA-2](https://www.robotics247.com/article/dyna-robotics-unveils-dyna-2-world-action-model) (Aug 10): a world-action model on over 1M hours of human data, claims a scaling law; [DYNA 2.1](https://www.roboticstomorrow.com/news/2026/09/29/dyna-robotics-launches-dyna-21-physical-agent-a-semi-humanoid-robot-that-completes-full-workflows-such-as-a-commercial-laundry-shift/27175/) runs whole workflows such as a laundry shift (Sep 29) | Their reward model is a learned success detector: precision and recall matter (your judge caught 0/8). |
+| **Generalist AI** (Bay Area) | Scaling laws for robots, pretraining on wearable human data | [GEN-1](https://www.therobotreport.com/generalist-introduces-gen-1-general-purpose-model-for-physical-ai/) (Apr 2): 99% vs 64% success on simple tasks, about 3x faster, 1 hour of robot data per task; [GEN-1.5](https://www.issoh.co.jp/md/tech/11759) (Aug): one-shot from a single demo | A 99% claim invites "over how many trials, with what interval?" Ask it kindly. |
+| **Figure** (Bay Area) | Humanoid with an in-house VLA, now pretrained on human behaviour data (Index) | [Helix 02](https://e.vnexpress.net/news/tech/tech-news/us-s-figure-ai-humanoid-robot-completes-longest-fully-autonomous-task-5011816.html) whole-body (Jan 27); [Helix 2.5](https://cryptobriefing.com/figure-helix-2-5-robot-household-tasks/) (Sep 17): 56% over three tasks in 30 unseen homes | Evaluation in unseen homes became the launch headline. |
+| **1X** (Bay Area / Norway) | Home humanoid NEO driven by a video world model | [1X World Model](https://techcrunch.com/2026/01/13/neo-humanoid-maker-1x-releases-world-model-to-help-bots-learn-what-they-see) (Jan); [it predicts task success rates](https://www.1x.tech/ja_jp/discover/category/research) and compares them with real ones; deliveries planned by end 2026 | World model as an evaluator: your thesis, shipped. |
+| **Sunday** (Bay Area) | Home robot Memo trained with "zero robot data" from a $400 glove | [Glove data from 500+ homes](https://www.eweek.com/news/sunday-memo-home-robot/), $165M Series B, 50-home beta in late 2026; founders made ACT and Diffusion Policy | Retargeting quality is a data-QA problem: how do they know glove data matches the robot? |
+| **Physical Intelligence** | General VLA for every robot, sold as an API | π0.7, RL token, MEM, Pi API (see table above) | Build vs rent. |
+| **Google DeepMind** | Gemini Robotics VLA + ER reasoner | 2.5 on 200 tasks, ER 2 calls VLAs as tools | Agent over policy. |
+| **NVIDIA** | Open GR00T models, Cosmos, Isaac | GR00T 2 world-action model | WAM vs VLA. |
+| **Boston Dynamics + TRI** | Large behaviour models on Atlas | [One policy controls the whole Atlas at 30 Hz](https://bostondynamics.com/?p=9690), diffusion transformer with flow matching (2025) | Classic reference for whole-body imitation. |
+
+**Four patterns across them (say one, with a name):**
+
+1. **Human data instead of teleoperation:** Dyna, Generalist, Sunday, Figure, Skild and GR00T 2 all pretrain on human video or wearables. Data QA and retargeting checks become the data engineer's job.
+2. **A task from one demonstration:** Skild S1, Generalist GEN-1.5, Uma's Real-Time Learning. Evaluation must then cover tasks the model saw once.
+3. **World-action models:** DYNA-2, GR00T 2, the 1X World Model. Predicted frames are inspectable and can score success.
+4. **Deployment numbers as headlines:** Skild's ARR, Dyna's laundry shift, Figure's 30 homes, Gemini Robotics 2.5 at Mercedes-Benz. Reliability, measured honestly, is the product.
 
 ## Agents in robot learning: where they sit now
 
@@ -354,6 +383,7 @@ Informal chats drift into the field's open questions; having a view with a reaso
 | One end-to-end policy or an agent over skills? | End-to-end VLA with memory (π0.7, MEM) | A reasoner calling VLAs as tools (Gemini Robotics ER 2, orchestrators) | Agent over skills for long horizons today, with an evidence gate on "done". |
 | Can agents do robot-learning research? | autoresearch, SEAR and RLE-Bench show real gains | Many gains are resampling or shortcuts | Yes for the inner loop, with budget-matched controls; humans own the bar, the judge and robot time. |
 | Rent a foundation model or train your own? | Rent (Pi API, Gemini Robotics, GR00T 2) | Own model and data are the moat | Rent to start; own the data, the evaluation and the deployment. Cloud inference forces async chunking. |
+| Human data or robot teleop data? | Human video and wearables scale (Dyna, Generalist, Sunday, Figure) | Robot data matches the body and the contacts | Human data for pretraining, a little robot data to align; measure the retargeting gap instead of assuming it away. |
 
 ## Questions to ask them
 
